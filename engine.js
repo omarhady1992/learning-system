@@ -1,0 +1,244 @@
+/* Learning System engine: pure functions. Turns the 26-week plan + Omar's session log into XP, levels, stats, ranks, weekly evaluations. Works in the browser and in node. */
+(function (root) {
+  'use strict';
+  const XP = {
+    question: 10, struggle: 15, hands: 20, rebuild: 25, log: 10, hook: 10, recall: 10, dayClear: 20, perHour: 10,
+    minimum: 20, quiz: 10, quizPass: 15,
+    nophone: 30, teach: 40, check: 30, deliverable: 60, wq: 20, depth: 10, weekly: 100,
+    penaltyClear: 50, boss: 150, bossImprove: 50, unlock: 200,
+  };
+  // The principle steps of one session (stat = the principle it trains)
+  const STEPS = [
+    { id: 'question', label: 'سؤال + توقّع قبل ما أفتح أي مصدر', short: 'سؤال وتوقّع', xp: XP.question, stat: 'CUR', p: 2 },
+    { id: 'struggle', label: '15 دقيقة محاولة قبل ما أفتح الحل', short: '15د محاولة', xp: XP.struggle, stat: 'GRT', p: 1 },
+    { id: 'hands', label: 'تطبيق بإيدي (مش فرجة)', short: 'Hands-on', xp: XP.hands, stat: 'GRT', p: 1 },
+    { id: 'rebuild', label: 'Close & Rebuild من الذاكرة + كتبت الفجوات', short: 'Close & Rebuild', xp: XP.rebuild, stat: 'MEM', p: 3 },
+    { id: 'log', label: 'سطر في الـ Learning Log', short: 'Log line', xp: XP.log, stat: 'DIS', p: 6 },
+    { id: 'hook', label: '"ده شبه إيه اللي أعرفه؟" (خطّاف)', short: 'شبه إيه', xp: XP.hook, stat: 'LNK', p: 8 },
+  ];
+  const RECALL = { id: 'recall', label: 'استرجاع متأخر: 5 حاجات من الأسبوع اللي فات (أول 10د يوم الأحد)', short: 'استرجاع الأحد', xp: XP.recall, stat: 'MEM', p: 3 };
+  const WEEKLY = [
+    { id: 'nophone', label: 'اختبار "من غير موبايل": شرحت 3 أفكار من الأسبوع بصوتي', xp: XP.nophone, pts: 10, stat: 'MEM', p: 3 },
+    { id: 'teach', label: 'Teach: Loom دقيقتين أو 5 سطور', xp: XP.teach, pts: 10, stat: 'TCH', p: 5 },
+    { id: 'check', label: 'Check: بعت لـ checker وكتبت ملاحظاته', xp: XP.check, pts: 10, stat: 'FBK', p: 4 },
+    { id: 'deliverable', label: 'الـ Deliverable بتاع الأسبوع خلص وشغال', xp: XP.deliverable, pts: 10, stat: 'GRT', p: 1 },
+    { id: 'question', label: 'جاوبت سؤال الأسبوع بكلامي', xp: XP.wq, pts: 5, stat: 'CUR', p: 2 },
+    { id: 'depth', label: 'عمق: مصدر أساسي واحد، ومفيش كورس جديد قبل الـ deliverable', xp: XP.depth, pts: 5, stat: 'FOC', p: 7 },
+  ];
+  const STATS = {
+    GRT: ['Grit', 'المحاولة والتطبيق (مبدأ 1)'], CUR: ['Curiosity', 'السؤال والتوقّع (مبدأ 2)'], MEM: ['Memory', 'Close & Rebuild والاسترجاع (مبدأ 3)'],
+    FBK: ['Feedback', 'الـ checker (مبدأ 4)'], TCH: ['Teaching', 'Teach (مبدأ 5)'], DIS: ['Discipline', 'المعاد والـ log والـ streak (مبدأ 6)'],
+    FOC: ['Focus', 'عمق قبل كمية (مبدأ 7)'], LNK: ['Links', 'الخطّافات "شبه إيه" (مبدأ 8)'],
+  };
+  const UNLOCKS = [
+    { id: 'proposal', label: 'أول proposal اتبعت (أسبوع 10)', stat: 'FBK' },
+    { id: 'gig', label: 'Fiverr automation gig live', stat: 'TCH' },
+    { id: 'paid', label: 'أول شغل مدفوع', stat: 'GRT' },
+    { id: 'review', label: 'أول 5-star review', stat: 'FBK' },
+    { id: 'retainer', label: 'أول retainer / Care plan', stat: 'DIS' },
+    { id: 'm400', label: '$400 في شهر واحد', stat: 'FOC' },
+  ];
+  const RANKS = [
+    { r: 'E', lv: 1, bosses: 0, deliv: 0, unlocks: [], label: 'البداية' },
+    { r: 'D', lv: 10, bosses: 1, deliv: 3, unlocks: [], label: 'Level 10 + Boss المرحلة 1 + 3 deliverables' },
+    { r: 'C', lv: 18, bosses: 2, deliv: 7, unlocks: [], label: 'Level 18 + 2 Bosses + 7 deliverables' },
+    { r: 'B', lv: 26, bosses: 3, deliv: 11, unlocks: ['paid'], label: 'Level 26 + 3 Bosses + 11 deliverables + أول شغل مدفوع' },
+    { r: 'A', lv: 33, bosses: 5, deliv: 18, unlocks: ['paid', 'retainer'], label: 'Level 33 + 5 Bosses + 18 deliverables + أول retainer' },
+    { r: 'S', lv: 40, bosses: 6, deliv: 23, unlocks: ['paid', 'retainer', 'm400'], label: 'Level 40 + 6 Bosses + 23 deliverables + $400 في شهر' },
+  ];
+  const GRADES = [[90, 'S'], [80, 'A'], [70, 'B'], [55, 'C'], [40, 'D'], [0, 'E']];
+  const PENALTY_TASKS = ['20 دقيقة Close & Rebuild لآخر حاجة اتعلمتها (من الذاكرة)', 'اكتب 5 حاجات فاكرها من الأسبوع، وبعدين قارن بالمصدر', 'اكتب الفجوات في Learning Log', 'اكتب خطة if-then لبكرة: لما ___ هقعد في ___ وأبدأ بالسؤال'];
+
+  const pad = n => String(n).padStart(2, '0');
+  const toD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const fromD = d => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  const addDays = (s, n) => { const d = toD(s); d.setUTCDate(d.getUTCDate() + n); return fromD(d); };
+  const dow = s => toD(s).getUTCDay();
+  const weekStart = s => addDays(s, -dow(s));
+  function todayLocal() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function need(level) { return 100 + 20 * level; }
+  function levelFromXp(xp) { let lv = 1, rest = xp; while (rest >= need(lv)) { rest -= need(lv); lv++; } return { level: lv, into: rest, need: need(lv) }; }
+  const gradeOf = s => GRADES.find(g => s >= g[0])[1];
+  const r1 = x => Math.round(x * 10) / 10;
+  const iso = x => '\u2066' + x + '\u2069'; // keep 'a / b' left-to-right inside Arabic text
+
+  function planIndex(plan) { const byDate = {}; for (const w of plan.weeks) for (const d of w.days) byDate[d.date] = { week: w, day: d }; return byDate; }
+  function weekOf(plan, date) { const n = Math.floor((toD(date) - toD(plan.start)) / 864e5 / 7) + 1; return plan.weeks[n - 1] || null; }
+
+  /* st: { sessions:[{id,date,start,end,minutes,hours,planDate,covers,topic,mode,did,problems,next,steps:{},quiz,flags:[],src}],
+           days:{date:{status:'rest'|'minimum'|'moved'|'missed', note}}, weeks:{n:{nophone,teach,check,deliverable,question,depth,answer,checker,feedback,gaps}},
+           bosses:{phaseN:{date,recall,checker,demo}}, unlocks:{id:date}, penalties:{id:true}, accepted, title } */
+  function compute(plan, st, today) {
+    today = today || todayLocal(); st = st || {};
+    const P = planIndex(plan);
+    const end = plan.weeks[plan.weeks.length - 1].days[6].date;
+    const last = today < end ? today : end;
+    const sessions = (st.sessions || []).slice().sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
+    const sByDate = {}; for (const s of sessions) (sByDate[s.date] || (sByDate[s.date] = [])).push(s);
+    const marks = st.days || {};
+    let total = 0;
+    const counts = { GRT: 0, CUR: 0, MEM: 0, FBK: 0, TCH: 0, DIS: 0, FOC: 0, LNK: 0 };
+    const tally = { sessions: 0, rebuilds: 0, questions: 0, struggles: 0, hooks: 0, quizzes: 0, quizPassed: 0, minimum: 0, teach: 0, checks: 0, deliverables: 0, gradeA: 0, gradeS: 0, hours: 0 };
+    const days = [];
+    const restInWeek = {};
+    for (let d = plan.start; d <= last; d = addDays(d, 1)) {
+      const pl = P[d]; const ss = sByDate[d] || []; const mk = marks[d] || {};
+      const isToday = d === today;
+      const q = []; let dayXp = 0;
+      const add = (id, label, xp, done, stat, src) => { q.push({ id, label, xp, done: !!done, src: src || 'session' }); if (done) { dayXp += xp; total += xp; if (stat) counts[stat]++; } };
+      let status = ss.length ? 'session' : mk.status || (pl && /^↪/.test(pl.day.title) ? 'moved' : null);
+      const steps = {}; let hours = 0, unknownHours = false, minutes = 0;
+      for (const s of ss) { for (const k in (s.steps || {})) if (s.steps[k]) steps[k] = true; if (s.hours == null && s.minutes == null) unknownHours = true; else { const h = s.minutes != null ? s.minutes / 60 : s.hours; hours += h; minutes += h * 60; } }
+      // per-session XP attribution (a step pays once per day, to the first session that did it)
+      const paid = {};
+      for (const s of ss) {
+        let x = 0;
+        for (const S of STEPS.concat([RECALL])) if (s.steps && s.steps[S.id] && !paid[S.id] && (S.id !== 'recall' || (dow(d) === 0 && pl && pl.week.n >= 2))) { paid[S.id] = 1; x += S.xp; }
+        const h = s.minutes != null ? s.minutes / 60 : s.hours;
+        if (h) x += Math.round(XP.perHour * h);
+        if (s.quiz && s.quiz.total) { x += XP.quiz; if (s.quiz.correct / s.quiz.total >= 0.7) x += XP.quizPass; }
+        s._xp = x;
+      }
+      let core = false, minimumDay = false;
+      if (status === 'session') {
+        tally.sessions += ss.reduce((a, s) => a + Math.max(1, (s.covers || []).length), 0);
+        for (const S of STEPS) add(S.id, S.label, S.xp, steps[S.id], S.stat);
+        if (dow(d) === 0 && pl && pl.week.n >= 2) add('recall', RECALL.label, RECALL.xp, steps.recall, RECALL.stat);
+        const cap = (pl ? pl.day.hours : 1.5) + 1;
+        const hx = Math.round(XP.perHour * Math.min(hours, cap));
+        add('hours', 'وقت تطبيق: ' + (unknownHours && !hours ? 'مش متسجّل' : r1(hours) + ' س' + (unknownHours ? ' + جلسة وقتها مش معروف' : '')), hx, hx > 0, null);
+        for (const s of ss) if (s.quiz && s.quiz.total) { const pass = s.quiz.correct / s.quiz.total >= 0.7; add('quiz', 'Quiz: ' + s.quiz.correct + '/' + s.quiz.total, XP.quiz + (pass ? XP.quizPass : 0), true, 'MEM'); tally.quizzes++; if (pass) tally.quizPassed++; }
+        const clear = steps.question && steps.hands && steps.rebuild && steps.log;
+        add('clear', 'المهمة اليومية كاملة (سؤال + تطبيق + Rebuild + Log)', XP.dayClear, clear, 'DIS');
+        if (steps.rebuild) tally.rebuilds++;
+        if (steps.question) tally.questions++; if (steps.struggle) tally.struggles++; if (steps.hook) tally.hooks++;
+        minimumDay = !!steps.rebuild && minutes > 0 && minutes < 45 && !unknownHours;
+        core = !!steps.rebuild;
+        tally.hours += hours;
+      } else if (status === 'minimum') {
+        add('minimum', 'يوم الحد الأدنى: 20 دقيقة Close & Rebuild', XP.minimum, true, 'MEM', 'mark');
+        minimumDay = true; core = true; tally.rebuilds++; hours = mk.minutes ? mk.minutes / 60 : 1 / 3; tally.hours += hours;
+      }
+      if (minimumDay) tally.minimum++;
+      let empty = false;
+      if (status === 'rest') { const ws = weekStart(d); restInWeek[ws] = (restInWeek[ws] || 0) + 1; if (restInWeek[ws] > 1) empty = true; }
+      if (!status || status === 'missed') empty = !isToday;
+      days.push({ date: d, plan: pl ? pl.day : null, week: pl ? pl.week.n : null, status, sessions: ss, steps, hours, unknownHours, quests: q, xp: dayXp, core, minimumDay, empty, isToday, mark: mk });
+    }
+    // Penalties: two or more empty planned days in a row (unlogged, missed, or a 2nd rest in the same week)
+    const penalties = [];
+    for (let i = 0; i < days.length; i++) {
+      if (!days[i].empty) continue; let j = i; while (j + 1 < days.length && days[j + 1].empty) j++;
+      if (j > i) penalties.push({ id: 'P-' + days[i].date, from: days[i].date, to: days[j].date, n: j - i + 1 });
+      i = j;
+    }
+    const pz = st.penalties || {};
+    for (const p of penalties) if (pz[p.id]) { total += XP.penaltyClear; counts.DIS++; const dd = days.find(x => x.date === p.to); if (dd) dd.xp += XP.penaltyClear; }
+    // Weekly evaluations
+    const evals = [];
+    for (const w of plan.weeks) {
+      if (w.start > today) break;
+      evals.push(weekEval(plan, w, days, st, today));
+    }
+    for (const ev of evals) {
+      const wd = (st.weeks || {})[ev.n] || {};
+      for (const W of WEEKLY) if (wd[W.id]) { total += W.xp; counts[W.stat]++; }
+      if (wd.teach) tally.teach++; if (wd.check) tally.checks++; if (wd.deliverable) tally.deliverables++;
+      if (ev.closed && ev.score >= 70) { total += XP.weekly; ev.weeklyXp = XP.weekly; }
+      if (ev.closed && ev.score >= 80) tally.gradeA++; if (ev.closed && ev.score >= 90) tally.gradeS++;
+    }
+    // Bosses (one per phase, at the phase's last week)
+    const bossList = plan.phases.map(ph => ({ id: 'boss' + ph.n, phase: ph, week: ph.to, date: plan.weeks[ph.to - 1].days[6].date, open: plan.weeks[ph.to - 1].start }));
+    const bosses = []; let prev = null;
+    for (const b of bossList) {
+      const rec = (st.bosses || {})[b.id]; if (!rec || !rec.demo) continue;
+      let x = XP.boss; const improved = [];
+      if (prev) for (const k of ['recall', 'checker']) if (+rec[k] > +prev[k]) { x += XP.bossImprove; improved.push(k); }
+      total += x; counts.MEM++; counts.FBK++; bosses.push(Object.assign({ id: b.id, xp: x, improved }, rec)); prev = rec;
+    }
+    const unlocks = st.unlocks || {}; const unlockCount = UNLOCKS.filter(u => unlocks[u.id]).length;
+    total += unlockCount * XP.unlock; for (const u of UNLOCKS) if (unlocks[u.id]) counts[u.stat] += 2;
+    const lv = levelFromXp(total);
+    let rank = RANKS[0], next = RANKS[1];
+    for (let i = 1; i < RANKS.length; i++) {
+      const R = RANKS[i];
+      const ok = lv.level >= R.lv && bosses.length >= R.bosses && tally.deliverables >= R.deliv && R.unlocks.every(u => unlocks[u]);
+      if (ok) { rank = R; next = RANKS[i + 1] || null; } else { next = R; break; }
+    }
+    // Streaks: core days (session with Close & Rebuild, or a minimum day). Rest (1/week) and moved days don't break it; today counts only once done.
+    const neutral = x => (x.status === 'rest' && !x.empty) || x.status === 'moved' || (x.isToday && !x.core);
+    let run = 0, best = 0; for (const x of days) { if (x.core) { run++; best = Math.max(best, run); } else if (!neutral(x)) run = 0; }
+    let streak = 0; for (let i = days.length - 1; i >= 0; i--) { if (days[i].core) streak++; else if (neutral(days[i])) continue; else break; }
+    let logStreak = 0; for (let i = days.length - 1; i >= 0; i--) { const x = days[i]; if (x.status && x.status !== 'missed' && !x.empty) logStreak++; else if (x.isToday) continue; else break; }
+    let weekStreak = 0; for (let i = evals.length - 1; i >= 0; i--) { const e = evals[i]; if (e.score >= 70) weekStreak++; else if (!e.closed) continue; else break; }
+    const stats = {}; for (const k in counts) stats[k] = 10 + Math.floor(counts[k] / 2);
+    const T = []; const t = (id, name, desc, got) => T.push({ id, name, desc, got: !!got });
+    t('player', 'Player', 'قبلت الـ System.', st.accepted);
+    t('rebuild1', 'Rebuilder', 'أول Close & Rebuild من الذاكرة.', tally.rebuilds >= 1);
+    t('rebuild10', 'Memory Architect', '10 جلسات فيها Close & Rebuild.', tally.rebuilds >= 10);
+    t('curious', "Things I Don't Know", '10 جلسات بدأت بسؤال وتوقّع (زي notebook فاينمان).', tally.questions >= 10);
+    t('struggle', 'Productive Struggle', '10 مرات حاولت 15 دقيقة قبل ما تفتح الحل.', tally.struggles >= 10);
+    t('hook', 'Hook Builder', '10 خطّافات "ده شبه إيه؟".', tally.hooks >= 10);
+    t('quiz', 'Quiz Hunter', '5 quizzes عدّيت فيها 70%.', tally.quizPassed >= 5);
+    t('never', 'Never Empty', 'يوم صعب وعملت الحد الأدنى بدل ما تسيبه فاضي.', tally.minimum >= 1);
+    t('teacher', 'Teacher', 'أول Teach (Loom أو 5 سطور).', tally.teach >= 1);
+    t('feynman', "Feynman's Apprentice", '4 أسابيع فيها Teach.', tally.teach >= 4);
+    t('checked', 'Under Review', 'أول مرة تتبعت لـ checker.', tally.checks >= 1);
+    t('weekA', 'A-Grade Week', 'أسبوع تقييمه 80+.', tally.gradeA >= 1);
+    t('weekS', 'S-Grade Week', 'أسبوع تقييمه 90+.', tally.gradeS >= 1);
+    t('streak7', 'Unbroken', '7 أيام core ورا بعض.', best >= 7);
+    t('weeks4', 'Momentum', '4 أسابيع ورا بعض تقييمها 70+.', weekStreak >= 4);
+    t('wall', 'Climbed the Wall', 'كسبت Boss المرحلة 1 (أسابيع "الحيطة" 1–4).', bosses.some(b => b.id === 'boss1'));
+    t('paid', 'First Dollar', 'أول شغل مدفوع.', unlocks.paid);
+    const curEval = evals[evals.length - 1] || null;
+    return { today, start: plan.start, days, total, lv, rank, next, stats, counts, tally, evals, curEval, penalties, openPenalties: penalties.filter(p => !pz[p.id]), bosses, bossList, unlocks, unlockCount, titles: T, streak, bestStreak: best, logStreak, weekStreak, todayPlan: P[today] || null, curWeek: weekOf(plan, today) };
+  }
+
+  function weekEval(plan, w, days, st, today) {
+    const wd = (st.weeks || {})[w.n] || {};
+    const wkDays = days.filter(x => x.date >= w.start && x.date <= w.days[6].date);
+    const hours = wkDays.reduce((a, x) => a + (x.hours || 0), 0);
+    const unknown = wkDays.filter(x => x.unknownHours).length;
+    const sessions = wkDays.reduce((a, x) => a + (x.status === 'session' ? Math.max(1, x.sessions.reduce((b, s) => b + Math.max(1, (s.covers || []).length), 0)) * (x.minimumDay ? 0.5 : 1) : x.status === 'minimum' ? 0.5 : 0), 0);
+    const rebuilds = wkDays.filter(x => x.steps.rebuild || x.status === 'minimum').length;
+    const empty = wkDays.filter(x => x.empty).length;
+    const parts = [
+      { id: 'hours', label: 'الساعات مقابل الخطة', max: 20, val: 20 * Math.min(1, hours / plan.hoursPerWeek), info: iso(r1(hours) + ' / ' + plan.hoursPerWeek) + ' س' + (unknown ? ' (' + unknown + ' جلسة وقتها مش معروف)' : '') },
+      { id: 'sessions', label: 'الجلسات مقابل الخطة', max: 15, val: 15 * Math.min(1, sessions / 7), info: iso(r1(sessions) + ' / 7') },
+      { id: 'rebuilds', label: 'Close & Rebuild', max: 15, val: 15 * Math.min(1, rebuilds / 5), info: iso(rebuilds + ' / 5') },
+    ].concat(WEEKLY.map(W => ({ id: W.id, label: W.label, max: W.pts, val: wd[W.id] ? W.pts : 0, info: wd[W.id] ? '✓' : '—' })));
+    const score = Math.round(parts.reduce((a, p) => a + p.val, 0));
+    const closed = today > w.days[6].date;
+    const end = w.days[6].date; const elapsed = Math.min(7, Math.floor((toD(today < end ? today : end) - toD(w.start)) / 864e5) + 1);
+    return { n: w.n, week: w, start: w.start, end, closed, elapsed, hours: r1(hours), unknown, sessions: r1(sessions), rebuilds, empty, parts, score, grade: gradeOf(score), data: wd, weeklyXp: 0 };
+  }
+
+  // Highlights and suggestions for a weekly report (data-driven, like the tracker's weekly report)
+  function weekNotes(ev, prev) {
+    const H = [], S = [];
+    if (prev) { const dh = r1(ev.hours - prev.hours); if (dh > 0) H.push('ساعات أكتر من الأسبوع اللي فات بـ ' + dh + ' س.'); if (ev.score > prev.score) H.push('التقييم طلع من ' + prev.score + ' لـ ' + ev.score + '.'); }
+    if (ev.rebuilds >= 5) H.push('Close & Rebuild في ' + ev.rebuilds + ' جلسات: ده أهم مبدأ في الخطة.');
+    if (ev.data.teach) H.push('علّمت اللي اتعلمته (Teach).'); if (ev.data.check) H.push('اتشيّك عليك من checker.');
+    if (ev.data.deliverable) H.push('الـ deliverable خلص.');
+    if (ev.unknown) S.push(ev.unknown + ' جلسة من غير وقت متسجّل؛ سجّل الوقت عشان التقييم يبقى مظبوط (أو استخدم تايمر Sessions).');
+    if (ev.hours < 12.5 * ev.elapsed / 7 * 0.8) S.push('الساعات أقل من الخطة لحد النهارده؛ ثبّت خطة if-then: لما ___ هقعد في ___.');
+    if (ev.rebuilds < Math.min(5, ev.elapsed)) S.push('زوّد Close & Rebuild: آخر 15–20 دقيقة في كل جلسة، حتى لو الجلسة قصيرة.');
+    if (ev.empty >= 2) S.push(ev.empty + ' أيام فاضية خالص؛ في اليوم الصعب اعمل 20 دقيقة Rebuild بس (يوم الحد الأدنى).');
+    if (!ev.data.nophone) S.push('اعمل اختبار "من غير موبايل" يوم السبت (20 دقيقة).');
+    if (!ev.data.teach) S.push('Teach: Loom دقيقتين أو 5 سطور، وابعته للـ checker.');
+    if (!ev.data.question) S.push('جاوب سؤال الأسبوع بكلامك: ' + ev.week.question);
+    return { highlights: H, suggestions: S };
+  }
+
+  function weekText(ev, prev) {
+    const n = weekNotes(ev, prev);
+    const L = ['📊 تقييم الأسبوع ' + ev.n + ' (' + iso(ev.week.range) + ')' + (ev.closed ? '' : ' — لسه مفتوح'), ev.week.title, 'التقييم: ' + ev.score + '/100 (' + ev.grade + ')' + (prev ? ' · الأسبوع اللي فات ' + prev.score + ' (' + prev.grade + ')' : ''), ''];
+    for (const p of ev.parts) L.push('• ' + p.label + ': ' + Math.round(p.val) + '/' + p.max + ' (' + p.info + ')');
+    if (ev.data.answer) L.push('', '❓ ' + ev.week.question, '↳ ' + ev.data.answer);
+    if (n.highlights.length) L.push('', '🏆 ' + n.highlights.join(' '));
+    if (n.suggestions.length) L.push('', '🎯 ' + n.suggestions.join(' '));
+    return L.join('\n');
+  }
+
+  root.LearnEngine = { compute, weekEval, weekNotes, weekText, levelFromXp, need, XP, STEPS, RECALL, WEEKLY, STATS, UNLOCKS, RANKS, GRADES, PENALTY_TASKS, todayLocal, addDays, dow, weekStart, gradeOf, planIndex, weekOf };
+})(typeof window !== 'undefined' ? window : globalThis);
