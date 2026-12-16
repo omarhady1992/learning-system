@@ -1,91 +1,91 @@
-# نظام التعلم: القواعد
+# Learning System: Rules
 
-نفس فكرة Hunter System وCalisthenics Tracker، بس على خطة الـ AI Automation (26 أسبوع) ومبادئ التعلم الـ 8. الـ XP بيكافئ المبادئ، مش الفرجة.
+The same idea as Hunter System and the Calisthenics Tracker, but applied to the AI Automation plan (26 weeks) and the 8 learning principles. XP rewards the principles, not watching.
 
-## الجلسة (Session)
-- دوس **Start** في تاب Session. التايمر ماشي بساعة الموبايل، فلو قفلت الشاشة أو عملت reload الوقت مش بيضيع. فيه Pause وResume.
-- جوه الجلسة فيه تايمرين للمبادئ: **15د محاولة** قبل ما تفتح الحل، و**20د Close & Rebuild**. لما التايمر يخلص الخطوة بتتعلّم لوحدها.
-- لما تدوس **Stop**: بيحسب المدة (تقدر تعدّلها)، ويوريك مهمة اليوم من الخطة، وتختار:
-  1. **عملنا إيه النهارده؟**: عملت إيه، خطوات المبادئ اللي حصلت، الفجوات، "شبه إيه"، المشاكل، الخطوة الجاية.
-  2. **Quiz على الـ topic**: 4 أسئلة اختيار بتتصحّح لوحدها (من بنك أسئلة الأسبوع) + سؤال recall من الذاكرة تقيّمه انت.
-- بعدها الجلسة بتتسجّل (التاريخ، البداية والنهاية، المدة، الأسبوع، المهمة، الإجابات أو نتيجة الـ quiz، الخطوات، والـ XP). لو وقفتها بالغلط تقدر تعدّلها أو تمسحها (فيه تراجع).
+## Session
+- Tap **Start** in the Session tab. The timer runs on the phone's clock, so closing the screen or reloading doesn't lose time. There is Pause and Resume.
+- Inside a session there are two principle timers: **15-min attempt** before you open the solution, and **20-min Close & Rebuild**. When a timer finishes, its step is ticked automatically.
+- When you tap **Stop**: it calculates the duration (you can edit it), shows today's task from the plan, and you choose:
+  1. **What did we do today?**: what you did, the principle steps that happened, the gaps, "what does this remind me of", problems, next step.
+  2. **Topic quiz**: 4 multiple-choice questions that are graded automatically (from the week's question bank) + a recall question from memory that you grade yourself.
+- Then the session is saved (date, start and end, duration, week, task, answers or quiz result, steps, and XP). If you stopped it by mistake you can edit or delete it (with undo).
 
-## XP كل يوم
-| المهمة | XP |
+## Daily XP
+| Task | XP |
 |---|---|
-| سؤال + توقّع قبل ما تفتح أي مصدر (مبدأ 2) | 10 |
-| 15 دقيقة محاولة قبل الحل (مبدأ 1) | 15 |
-| تطبيق بإيدك، مش فرجة (مبدأ 1) | 20 |
-| Close & Rebuild من الذاكرة + الفجوات (مبدأ 3) | 25 |
-| سطر في الـ Learning Log (مبدأ 6) | 10 |
-| "ده شبه إيه اللي أعرفه؟" (مبدأ 8) | 10 |
-| استرجاع الأحد: 5 حاجات من الأسبوع اللي فات (من أسبوع 2) | 10 |
-| المهمة اليومية كاملة (سؤال + تطبيق + Rebuild + Log) | 20 |
-| كل ساعة تطبيق (لحد المخطط + ساعة) | 10 |
-| Quiz (+15 لو 70% أو أكتر) | 10 |
-| يوم الحد الأدنى: 20 دقيقة Close & Rebuild | 20 |
-| فرجة بس | 0 |
+| Question + prediction before opening any source (principle 2) | 10 |
+| 15 minutes of trying before the solution (principle 1) | 15 |
+| Hands-on practice, not watching (principle 1) | 20 |
+| Close & Rebuild from memory + the gaps (principle 3) | 25 |
+| One line in the Learning Log (principle 6) | 10 |
+| "What does this remind me of that I already know?" (principle 8) | 10 |
+| Sunday recall: 5 things from last week (from week 2) | 10 |
+| Full daily quest (question + hands-on + Rebuild + Log) | 20 |
+| Each hour of hands-on work (up to planned + one hour) | 10 |
+| Quiz (+15 if 70% or more) | 10 |
+| Minimum day: 20 minutes of Close & Rebuild | 20 |
+| Just watching | 0 |
 
-كل خطوة بتتحسب مرة واحدة في اليوم.
+Each step counts once per day.
 
-## كل أسبوع (السبت)
-| البند | XP | نقط في التقييم |
+## Weekly (Saturday)
+| Item | XP | Evaluation points |
 |---|---|---|
-| اختبار "من غير موبايل" (اشرح 3 أفكار بصوتك) | 30 | 10 |
-| Teach: Loom دقيقتين أو 5 سطور | 40 | 10 |
-| Check: بعت لـ checker وكتبت ملاحظاته | 30 | 10 |
-| الـ Deliverable خلص وشغال | 60 | 10 |
-| جاوبت سؤال الأسبوع بكلامك | 20 | 5 |
-| عمق: مصدر أساسي واحد ومفيش كورس جديد | 10 | 5 |
-| **Weekly Quest: تقييم الأسبوع 70+** | **100** | |
+| "No phone" test (explain 3 ideas out loud) | 30 | 10 |
+| Teach: a 2-minute Loom or 5 lines | 40 | 10 |
+| Check: sent to a checker and wrote down their feedback | 30 | 10 |
+| The deliverable is finished and working | 60 | 10 |
+| Answered the week's question in your own words | 20 | 5 |
+| Depth: one primary source and no new course | 10 | 5 |
+| **Weekly Quest: week score 70+** | **100** | |
 
-## التقييم الأسبوعي (من 100)
-- الساعات ÷ 12.5: **20**
-- الجلسات ÷ 7 (يوم الحد الأدنى بنص): **15**
+## Weekly evaluation (out of 100)
+- Hours ÷ 12.5: **20**
+- Sessions ÷ 7 (a minimum day counts half): **15**
 - Close & Rebuild ÷ 5: **15**
-- بنود السبت اللي فوق: **50**
+- The Saturday items above: **50**
 
-الدرجة: **S** من 90 · **A** من 80 · **B** من 70 · **C** من 55 · **D** من 40 · **E** أقل من كده. الأسبوع من الأحد للسبت وبيتقفل السبت بالليل.
-في تاب التقييم: تختار الأسبوع، وتقارنه بالأسبوع اللي فات، وتشوف Highlights واقتراحات من الداتا، وتنسخه كنص أو تعمله Share. وفيه رسومات: الساعات، والتقييم، والجلسات، والـ Rebuild في كل أسبوع.
+Grade: **S** from 90 · **A** from 80 · **B** from 70 · **C** from 55 · **D** from 40 · **E** below that. The week runs Sunday to Saturday and closes Saturday night.
+In the Eval tab you pick the week, compare it with the previous week, see data-driven highlights and suggestions, and copy it as text or share it. There are also charts: hours, score, sessions, and Rebuilds per week.
 
-## Level والرتب
-- من Level n لـ n+1 محتاج 100 + 20 × n XP.
-- **E**: البداية
-- **D**: Level 10 + Boss المرحلة 1 + 3 deliverables
+## Levels and ranks
+- Going from Level n to n+1 needs 100 + 20 × n XP.
+- **E**: the start
+- **D**: Level 10 + Phase 1 Boss + 3 deliverables
 - **C**: Level 18 + 2 Bosses + 7 deliverables
-- **B**: Level 26 + 3 Bosses + 11 deliverables + أول شغل مدفوع
-- **A**: Level 33 + 5 Bosses + 18 deliverables + أول retainer
-- **S**: Level 40 + 6 Bosses + 23 deliverables + $400 في شهر
+- **B**: Level 26 + 3 Bosses + 11 deliverables + first paid job
+- **A**: Level 33 + 5 Bosses + 18 deliverables + first retainer
+- **S**: Level 40 + 6 Bosses + 23 deliverables + $400 in a month
 
-## Bosses والبوابات
-- كل مرحلة (Phase 1–6) بوابة. والأسابيع 1–4 هي Dungeon "الحيطة" (مبدأ 8).
-- الـ Boss في آخر أسبوع في كل مرحلة (أسابيع 4، 8، 13، 17، 22، 26): Rebuild لأهم flow من الذاكرة (من 10)، والـ deliverables تشتغل قدام الـ checker، وتقييم الـ checker (من 10).
-- الـ Boss بيتحسب لما الـ demo يشتغل: +150 XP، و+50 لكل رقم أحسن من الـ Boss اللي قبله.
-- Unlocks: أول proposal، الـ Fiverr gig، أول شغل مدفوع، أول review، أول retainer، و$400 في شهر. كل واحدة بـ +200 XP، وتتعلّم بس لما تحصل فعلًا.
+## Bosses and gates
+- Each phase (Phase 1–6) is a gate. Weeks 1–4 are the "Wall" Dungeon (principle 8).
+- The Boss is in the last week of each phase (weeks 4, 8, 13, 17, 22, 26): Rebuild the most important flow from memory (out of 10), the deliverables running in front of the checker, and the checker's rating (out of 10).
+- The Boss counts once the demo works: +150 XP, and +50 for each score better than the previous Boss.
+- Unlocks: first proposal, the Fiverr gig, first paid job, first review, first retainer, and $400 in a month. Each is +200 XP and is ticked only when it actually happens.
 
-## الأيام والعقوبات
-- كل يوم ليه حالة: جلسة، حد أدنى (20د Rebuild)، راحة، اتأجل/اتدمج، أو فات. اليوم اللي مش متسجّل مش بيتفترض إنه اتعمل.
-- الراحة مرة في الأسبوع ماتكسرش حاجة، والتانية بتتحسب يوم فاضي.
-- **Penalty**: يومين مخططين أو أكتر فاضيين ورا بعض بيفتحوا Recovery Quest:
-  - 20د Rebuild
-  - 5 حاجات من الذاكرة
-  - الفجوات في الـ Log
-  - خطة if-then لبكرة
+## Days and penalties
+- Each day has a status: session, minimum (20-min Rebuild), rest, moved/merged, or missed. A day that isn't logged is not assumed to be done.
+- One rest day per week breaks nothing; a second one counts as an empty day.
+- **Penalty**: two or more planned days in a row left empty open a Recovery Quest:
+  - 20-min Rebuild
+  - 5 things from memory
+  - The gaps in the Log
+  - An if-then plan for tomorrow
 
-  لما تخلّصه تاخد +50 XP، ومفيش حاجة بتتخصم. ولو كنت ذاكرت بس ماسجّلتش، سجّل والعقوبة تتقفل لوحدها.
+  Finishing it gives +50 XP, and nothing is deducted. If you studied but didn't log it, log it and the penalty closes by itself.
 
-## Streaks والـ Stats
-- **Streak**: أيام core ورا بعض. اليوم يبقى core لو فيه جلسة فيها Close & Rebuild، أو لو كان يوم حد أدنى. الراحة المسموحة والأيام اللي اتأجلت مابيكسروهوش.
-- فيه كمان streak للأيام المتسجّلة، وstreak للأسابيع اللي تقييمها 70+.
-- **Stats**: 8، واحد لكل مبدأ:
-  - GRT: المحاولة والتطبيق
-  - CUR: السؤال
-  - MEM: الـ Rebuild
-  - FBK: الـ checker
-  - TCH: الـ Teach
-  - DIS: الانتظام
-  - FOC: العمق
-  - LNK: الخطّافات
+## Streaks and stats
+- **Streak**: core days in a row. A day is core if it has a session with a Close & Rebuild, or if it was a minimum day. Allowed rest days and moved days don't break it.
+- There is also a streak of logged days, and a streak of weeks scored 70+.
+- **Stats**: 8, one per principle:
+  - GRT: trying and hands-on practice
+  - CUR: the question
+  - MEM: the Rebuild
+  - FBK: the checker
+  - TCH: Teach
+  - DIS: consistency
+  - FOC: depth
+  - LNK: hooks
 
-## الداتا
-كل حاجة متخزّنة على الموبايل (localStorage)، من غير token ومن غير اتصال بأي حساب. فيه Backup وRestore بملف JSON من الـ Codex (زرار ❖). داتا وهمية بس، ولا حاجة من Petronefertiti.
+## Data
+Everything is stored on the phone (localStorage), with no token and no connection to any account. Backup and Restore use a JSON file from the Codex (❖ button). Dummy data only, nothing from Petronefertiti.

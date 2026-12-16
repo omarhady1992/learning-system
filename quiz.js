@@ -4,61 +4,61 @@
   const Q = (q, opts, a, why) => ({ q, opts, a, why });
   const BANK = {
     1: [
-      Q('الـ JSON اللي بيرجع من /users بيبدأ بـ [ . ده معناه إيه؟', ['Array (قايمة) من objects', 'Object واحد', 'String', 'Error'], 0, '[ ] = array، و { } = object.'),
-      Q('إزاي توصل للـ city بتاعة أول user في الـ response؟', ['users[0].address.city', 'users.city[0]', 'users[1].city', 'address[0].city'], 0, 'الـ city جوه object الـ address، اللي جوه أول عنصر في الـ array (index 0).'),
-      Q('GET /users/99 على JSONPlaceholder رجّع إيه؟', ['404 Not Found', '200 OK', '201 Created', '500 Server Error'], 0, 'مفيش user رقم 99، فالـ server بيرجّع 404.'),
-      Q('POST ناجح بيعمل resource جديد غالبًا بيرجّع:', ['201 Created', '200 OK دايمًا', '204 No Content', '301 Moved'], 0, '201 = اتعمل حاجة جديدة.'),
-      Q('أنهي method بتعدّل resource موجود بالكامل؟', ['PUT', 'GET', 'POST', 'DELETE'], 0, 'PUT بيستبدل الـ resource (PATCH بيعدّل جزء).'),
-      Q('ليه GET /posts/101 بعد الـ POST مش بيلاقي البوست؟', ['JSONPlaceholder API وهمي ومش بيحفظ', 'الـ POST فشل', 'لازم تستنى ساعة', 'الـ id غلط دايمًا'], 0, 'الـ API بيرد كأنه حفظ، لكنه fake.'),
-      Q('الـ header اللي بيقول إن الـ body بتاعك JSON:', ['Content-Type: application/json', 'Accept-Language: en', 'Authorization: Bearer', 'Cache-Control: no-cache'], 0, ''),
-      Q('الفرق بين API و webhook:', ['في الـ API انت بتسأل؛ في الـ webhook الطرف التاني بيبعتلك لما يحصل حدث', 'مفيش فرق', 'الـ webhook أبطأ دايمًا', 'الـ API بيشتغل من غير internet'], 0, 'Pull مقابل push.'),
+      Q('The JSON returned by /users starts with [ . What does that mean?', ['An array (list) of objects', 'A single object', 'A string', 'An error'], 0, '[ ] = array, and { } = object.'),
+      Q('How do you get the city of the first user in the response?', ['users[0].address.city', 'users.city[0]', 'users[1].city', 'address[0].city'], 0, 'The city is inside the address object, which is inside the first element of the array (index 0).'),
+      Q('What did GET /users/99 on JSONPlaceholder return?', ['404 Not Found', '200 OK', '201 Created', '500 Server Error'], 0, 'There is no user 99, so the server returns 404.'),
+      Q('A successful POST that creates a new resource usually returns:', ['201 Created', 'Always 200 OK', '204 No Content', '301 Moved'], 0, '201 = something new was created.'),
+      Q('Which method replaces an existing resource completely?', ['PUT', 'GET', 'POST', 'DELETE'], 0, 'PUT replaces the resource (PATCH changes part of it).'),
+      Q('Why does GET /posts/101 after the POST not find the post?', ['JSONPlaceholder is a fake API and does not save', 'The POST failed', 'You have to wait an hour', 'The id is always wrong'], 0, 'The API responds as if it saved, but it is fake.'),
+      Q('The header that says your body is JSON:', ['Content-Type: application/json', 'Accept-Language: en', 'Authorization: Bearer', 'Cache-Control: no-cache'], 0, ''),
+      Q('The difference between an API and a webhook:', ['With an API you ask; with a webhook the other side sends to you when an event happens', 'No difference', 'Webhooks are always slower', 'An API works without internet'], 0, 'Pull versus push.'),
     ],
     2: [
-      Q('n8n بيمرر الداتا بين الـ nodes على شكل:', ['قايمة items، كل item فيه json', 'ملف Excel', 'سطر نص واحد', 'متغير global واحد'], 0, 'كل node بيشتغل على كل item.'),
-      Q('expression بتجيب الـ email من الـ item الحالي:', ['{{ $json.email }}', '{{ email }}', '$email', '[[json.email]]'], 0, ''),
-      Q('لو node قبله طلّع 10 items، الـ node اللي بعده غالبًا:', ['بيشتغل مرة لكل item (10 مرات)', 'بيشتغل مرة واحدة على أول item بس', 'بيقف', 'بيمسح الـ items'], 0, 'ده الـ item-by-item behaviour.'),
-      Q('علشان تمسك أي workflow يقع وتبعت تنبيه بتستخدم:', ['Error Trigger في error workflow', 'Wait node', 'Merge node', 'Sticky note'], 0, ''),
-      Q('علشان n8n يكتب في Google Sheets لازم:', ['Credential (OAuth) لحساب Google', 'كلمة سر Gmail في الـ node', 'تحمّل الشيت CSV', 'API مدفوع'], 0, ''),
+      Q('n8n passes data between nodes as:', ['A list of items, each item holding json', 'An Excel file', 'A single line of text', 'One global variable'], 0, 'Each node runs on every item.'),
+      Q('An expression that gets the email from the current item:', ['{{ $json.email }}', '{{ email }}', '$email', '[[json.email]]'], 0, ''),
+      Q('If the previous node output 10 items, the next node usually:', ['Runs once per item (10 times)', 'Runs once, on the first item only', 'Stops', 'Deletes the items'], 0, 'This is the item-by-item behaviour.'),
+      Q('To catch any workflow that fails and send an alert, you use:', ['An Error Trigger in an error workflow', 'A Wait node', 'A Merge node', 'A sticky note'], 0, ''),
+      Q('For n8n to write to Google Sheets it needs:', ['A credential (OAuth) for a Google account', 'The Gmail password inside the node', 'Downloading the sheet as CSV', 'A paid API'], 0, ''),
     ],
     3: [
-      Q('في Make، الـ workflow اسمه:', ['Scenario', 'Zap', 'Recipe', 'Pipeline'], 0, ''),
-      Q('Make بيحسب الاستهلاك بـ:', ['Operations (credits) لكل module بيشتغل', 'عدد الـ scenarios بس', 'الساعات', 'عدد الـ users'], 0, ''),
-      Q('Instant trigger غالبًا معناه:', ['Webhook بيصحّي الـ flow أول ما الحدث يحصل', 'Polling كل ساعة', 'تشغيل يدوي', 'Cron'], 0, ''),
-      Q('علشان تشغّل n8n على جهازك بسرعة:', ['Docker أو npx n8n', 'Make', 'Zapier', 'Postman'], 0, ''),
+      Q('In Make, a workflow is called a:', ['Scenario', 'Zap', 'Recipe', 'Pipeline'], 0, ''),
+      Q('Make measures usage in:', ['Operations (credits) for each module that runs', 'Only the number of scenarios', 'Hours', 'Number of users'], 0, ''),
+      Q('An instant trigger usually means:', ['A webhook that starts the flow as soon as the event happens', 'Polling every hour', 'Manual runs', 'Cron'], 0, ''),
+      Q('To run n8n on your own computer quickly:', ['Docker or npx n8n', 'Make', 'Zapier', 'Postman'], 0, ''),
     ],
     4: [
-      Q('في Zapier الـ workflow اسمه:', ['Zap', 'Scenario', 'Flow node', 'Bot'], 0, ''),
-      Q('Zapier بيحسب الاستهلاك بـ:', ['Tasks (كل action ناجح)', 'Operations لكل module', 'Tokens', 'Requests للـ trigger'], 0, ''),
-      Q('Code node في n8n (JavaScript) لازم يرجّع:', ['Array of items، كل item فيه json', 'رقم', 'HTML', 'ولا حاجة'], 0, ''),
-      Q('إمتى تكتب Code node بدل nodes جاهزة؟', ['لما المنطق معقّد أو مفيش node بيعمله نضيف', 'دايمًا', 'أبدًا', 'لما الـ flow فيه trigger'], 0, ''),
+      Q('In Zapier, a workflow is called a:', ['Zap', 'Scenario', 'Flow node', 'Bot'], 0, ''),
+      Q('Zapier measures usage in:', ['Tasks (each successful action)', 'Operations per module', 'Tokens', 'Requests to the trigger'], 0, ''),
+      Q('A Code node in n8n (JavaScript) must return:', ['An array of items, each item holding json', 'A number', 'HTML', 'Nothing'], 0, ''),
+      Q('When should you write a Code node instead of ready-made nodes?', ['When the logic is complex or no node does it cleanly', 'Always', 'Never', 'When the flow has a trigger'], 0, ''),
     ],
     5: [
-      Q('401 مقابل 403:', ['401 = مش متعرّف (auth ناقص/غلط)؛ 403 = متعرّف بس مش مسموحلك', 'زي بعض', '401 = server error', '403 = not found'], 0, ''),
-      Q('429 Too Many Requests الحل الصح:', ['Retry بعد وقت (backoff) واحترام الـ rate limit', 'تبعت أسرع', 'تغيّر الـ URL', 'تتجاهلها'], 0, ''),
-      Q('API key غالبًا بيتبعت في:', ['Header (مثلًا Authorization أو x-api-key)', 'اسم الـ workflow', 'الـ URL path دايمًا', 'Cookie بتاع المتصفح'], 0, 'الـ header أأمن من الـ URL.'),
-      Q('Validation في webhook API معناها:', ['ترفض الداتا الناقصة/الغلط برسالة واضحة (مثلًا 400)', 'تقبل أي حاجة', 'تعمل retry', 'تمسح الـ logs'], 0, ''),
+      Q('401 versus 403:', ['401 = not authenticated (auth missing/wrong); 403 = authenticated but not allowed', 'The same thing', '401 = server error', '403 = not found'], 0, ''),
+      Q('The right way to handle 429 Too Many Requests:', ['Retry after a wait (backoff) and respect the rate limit', 'Send faster', 'Change the URL', 'Ignore it'], 0, ''),
+      Q('An API key is usually sent in:', ['A header (for example Authorization or x-api-key)', 'The workflow name', 'Always the URL path', 'The browser cookie'], 0, 'A header is safer than the URL.'),
+      Q('Validation in a webhook API means:', ['Rejecting missing/wrong data with a clear message (for example 400)', 'Accepting anything', 'Retrying', 'Deleting the logs'], 0, ''),
     ],
     6: [
-      Q('تكلفة LLM API بتتحسب غالبًا بـ:', ['Tokens (input + output) × السعر لكل مليون', 'عدد الكلمات في الـ prompt بس', 'الوقت', 'عدد الـ users'], 0, ''),
-      Q('علشان الموديل يرجّع JSON ثابت:', ['Structured output / JSON schema + أمثلة في الـ prompt', 'temperature عالية', 'prompt أطول بس', 'مستحيل'], 0, ''),
-      Q('temperature قليلة معناها:', ['ردود أثبت وأقل عشوائية', 'ردود أطول', 'أرخص', 'أسرع دايمًا'], 0, ''),
+      Q('The cost of an LLM API is usually calculated by:', ['Tokens (input + output) × the price per million', 'Only the number of words in the prompt', 'Time', 'Number of users'], 0, ''),
+      Q('To make the model return consistent JSON:', ['Structured output / JSON schema + examples in the prompt', 'A high temperature', 'Just a longer prompt', 'Impossible'], 0, ''),
+      Q('A low temperature means:', ['More consistent, less random answers', 'Longer answers', 'Cheaper', 'Always faster'], 0, ''),
     ],
     7: [
-      Q('RAG معناها:', ['تجيب أجزاء من ملفاتك (retrieval) وتديها للموديل يجاوب منها', 'تدرّب موديل من الصفر', 'تترجم الملفات', 'تضغط الملفات'], 0, ''),
-      Q('الـ embeddings بتستخدم في RAG علشان:', ['تدوّر بالمعنى على أقرب chunks للسؤال', 'تشفّر الداتا', 'تقلل الـ tokens للصفر', 'ترسم charts'], 0, ''),
-      Q('لو الإجابة مش في الملفات، الـ chatbot الكويس:', ['يقول "مش عارف" أو يحوّل لإنسان', 'يألّف إجابة', 'يكرر السؤال', 'يقفل'], 0, ''),
+      Q('RAG means:', ['Retrieving parts of your files and giving them to the model to answer from', 'Training a model from scratch', 'Translating files', 'Compressing files'], 0, ''),
+      Q('Embeddings are used in RAG to:', ['Search by meaning for the chunks closest to the question', 'Encrypt the data', 'Reduce tokens to zero', 'Draw charts'], 0, ''),
+      Q('If the answer is not in the files, a good chatbot:', ['Says "I don\'t know" or hands off to a human', 'Makes up an answer', 'Repeats the question', 'Shuts down'], 0, ''),
     ],
     8: [
-      Q('PDF متصوّر (scanned) محتاج قبل الاستخراج:', ['OCR', 'Zip', 'Webhook', 'VPN'], 0, ''),
-      Q('دقة الاستخراج بتتقاس بـ:', ['الحقول الصح ÷ كل الحقول على test set معروف', 'الإحساس', 'سرعة الموديل', 'عدد الصفحات'], 0, ''),
-      Q('Check بسيط يمسك غلط في فاتورة:', ['مجموع البنود = الإجمالي', 'طول اسم المورد', 'لون اللوجو', 'عدد الصفحات'], 0, ''),
+      Q('A scanned PDF needs this before extraction:', ['OCR', 'Zip', 'Webhook', 'VPN'], 0, ''),
+      Q('Extraction accuracy is measured by:', ['Correct fields ÷ all fields on a known test set', 'Gut feeling', 'Model speed', 'Number of pages'], 0, ''),
+      Q('A simple check that catches a mistake in an invoice:', ['Sum of line items = total', 'Length of the vendor name', 'Logo colour', 'Number of pages'], 0, ''),
     ],
   };
   function recallPrompts(week, day) {
     const r = [];
-    if (day) r.push('من غير ما تفتح حاجة: اكتب أهم 3 أفكار من مهمة النهارده (' + day.title + ')، وبعدين قارن بالمصدر.');
-    if (week) r.push('جاوب سؤال الأسبوع بكلامك: ' + week.question);
-    r.push('ده شبه إيه اللي تعرفه؟ (Python، SCADA tags، ESP data…) اكتب خطّاف واحد.');
+    if (day) r.push("Without opening anything: write the 3 most important ideas from today's task (" + day.title + '), then compare with the source.');
+    if (week) r.push("Answer the week's question in your own words: " + week.question);
+    r.push('What does this remind you of that you already know? (Python, SCADA tags, ESP data…) Write one hook.');
     return r;
   }
   // Pick up to n questions for a week, rotating by date so repeated quizzes differ.

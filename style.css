@@ -1,4 +1,4 @@
-/* Look copied from Hunter System (style.css), plus RTL/Arabic and Sessions additions at the end. */
+/* Look copied from Hunter System (style.css), plus Sessions additions at the end. */
 :root{--bg:#040a18;--panel:rgba(8,22,48,.78);--line:#2fa8ff;--glow:#4fd2ff;--soft:#9fdcff;--text:#e6f4ff;--dim:#7d9cbc;--gold:#ffd166;--red:#ff4d6d;--purple:#9b6bff;--ok:#5cf2b0;
 --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -126,14 +126,7 @@ label.f{display:block;text-align:left;font-size:12px;color:var(--dim);letter-spa
 .modal{scrollbar-width:none}.modal::-webkit-scrollbar{display:none}
 #overlay[hidden],[hidden]{display:none!important}
 
-/* ===== Learning System additions (RTL, Arabic, sessions) ===== */
-:root{--f:"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic",Tahoma,-apple-system,Roboto,Arial,sans-serif}
-html[dir=rtl] .modal .win{text-align:right}
-html[dir=rtl] label.f{text-align:right}
-html[dir=rtl] td,html[dir=rtl] th{text-align:right}html[dir=rtl] td:last-child,html[dir=rtl] th:last-child{text-align:left}
-/* letter-spacing breaks Arabic letter joining */
-.kv b,h3,.btn,label.f,.tabs button,th,.toast .m,.stat .k small,.pts,.lvl .l,.chip,.seg button{letter-spacing:0!important}
-.toast .t{letter-spacing:.12em}
+/* ===== Learning System additions (sessions) ===== */
 .btn.sm{padding:6px 10px;font-size:12px}
 textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid #2a5a8e;color:#fff;padding:10px;border-radius:4px;font:inherit;font-size:15px;resize:vertical}
 .top .brand .sub{font-size:12px;color:var(--dim)}
@@ -148,14 +141,14 @@ textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid #2a5a8e;color:#f
 .plan b{display:block;margin-top:4px;line-height:1.5}
 details summary{cursor:pointer;margin-top:6px}
 .steps{display:flex;flex-direction:column;gap:6px}
-.stepc{display:flex;align-items:center;gap:10px;text-align:right;border:1px solid #1d4a7a;background:rgba(0,0,0,.25);border-radius:4px;padding:9px 10px;font-size:14px;color:var(--text)}
+.stepc{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #1d4a7a;background:rgba(0,0,0,.25);border-radius:4px;padding:9px 10px;font-size:14px;color:var(--text)}
 .stepc .ck{flex:none;width:22px;height:22px;border:1.5px solid var(--glow);border-radius:3px;display:grid;place-items:center;font-weight:900;color:var(--bg)}
 .stepc.on{border-color:var(--glow);background:rgba(79,210,255,.12)}.stepc.on .ck{background:var(--glow);box-shadow:0 0 10px var(--glow)}
-.stepc em{margin-right:auto;font-style:normal;color:var(--gold);font-size:12px;font-weight:700}
+.stepc em{margin-left:auto;font-style:normal;color:var(--gold);font-size:12px;font-weight:700}
 .choice{display:flex;flex-direction:column;gap:10px}
 .qq{margin:12px 0;padding-bottom:10px;border-bottom:1px solid rgba(79,210,255,.15)}
 .qq .qt{font-weight:700;margin-bottom:6px;line-height:1.5}
-.opt{display:block;width:100%;text-align:right;margin:5px 0;border:1px solid #2a4a6e;background:rgba(0,0,0,.25);color:var(--text);padding:9px 10px;border-radius:4px;font-size:14px}
+.opt{display:block;width:100%;text-align:left;margin:5px 0;border:1px solid #2a4a6e;background:rgba(0,0,0,.25);color:var(--text);padding:9px 10px;border-radius:4px;font-size:14px}
 .opt.right{border-color:var(--ok);background:rgba(92,242,176,.12);color:#c9ffe8}.opt.wrong{border-color:var(--red);background:rgba(255,77,109,.12);color:#ffd0d8}
 .opt:disabled{cursor:default}.why{margin-top:4px}
 .wknav{display:flex;justify-content:space-between;align-items:center;text-align:center;gap:8px}
@@ -164,8 +157,7 @@ details summary{cursor:pointer;margin-top:6px}
 .score .sc{font-size:44px;font-weight:900;color:#fff;text-shadow:0 0 14px var(--glow);line-height:1}.score .sc small{font-size:16px;color:var(--dim)}
 .grade{flex:none;width:70px;height:78px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-size:36px;font-weight:900;background:linear-gradient(160deg,#1a5fb4,#0a1d40)}
 .grade.gS{background:linear-gradient(160deg,#ffd166,#b5651d)}.grade.gA{background:linear-gradient(160deg,#ff4d6d,#5a0f24)}.grade.gB{background:linear-gradient(160deg,#9b6bff,#2a1660)}.grade.gC{background:linear-gradient(160deg,#5cf2b0,#0d4d3a)}.grade.gD{background:linear-gradient(160deg,#4fd2ff,#0b3566)}
-ul.hl{padding-right:18px;margin:4px 0;font-size:14px;line-height:1.6}
-.note.sess{cursor:pointer;border-right:2px solid rgba(79,210,255,.4);padding-right:8px}
+ul.hl{padding-left:18px;margin:4px 0;font-size:14px;line-height:1.6}
+.note.sess{cursor:pointer;border-left:2px solid rgba(79,210,255,.4);padding-left:8px}
 .tabs button{font-size:10.5px}
-html[dir=rtl] td:last-child,html[dir=rtl] th:last-child{direction:ltr}
 .opt[dir=ltr]{text-align:left}
