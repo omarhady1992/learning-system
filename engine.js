@@ -1,4 +1,4 @@
-/* Learning System engine: pure functions. Turns the 26-week plan + Omar's session log into XP, levels, stats, ranks, weekly evaluations. Works in the browser and in node. */
+/* Omar's Learning Journey engine: pure functions. Turns the 26-week plan + Omar's session log into points, levels, stats, ranks, weekly evaluations. Works in the browser and in node. */
 (function (root) {
   'use strict';
   const XP = {
@@ -39,12 +39,12 @@
     { id: 'm400', label: '$400 in a single month', stat: 'FOC' },
   ];
   const RANKS = [
-    { r: 'E', lv: 1, bosses: 0, deliv: 0, unlocks: [], label: 'The start' },
-    { r: 'D', lv: 10, bosses: 1, deliv: 3, unlocks: [], label: 'Level 10 + Phase 1 Boss + 3 deliverables' },
-    { r: 'C', lv: 18, bosses: 2, deliv: 7, unlocks: [], label: 'Level 18 + 2 Bosses + 7 deliverables' },
-    { r: 'B', lv: 26, bosses: 3, deliv: 11, unlocks: ['paid'], label: 'Level 26 + 3 Bosses + 11 deliverables + first paid job' },
-    { r: 'A', lv: 33, bosses: 5, deliv: 18, unlocks: ['paid', 'retainer'], label: 'Level 33 + 5 Bosses + 18 deliverables + first retainer' },
-    { r: 'S', lv: 40, bosses: 6, deliv: 23, unlocks: ['paid', 'retainer', 'm400'], label: 'Level 40 + 6 Bosses + 23 deliverables + $400 in a month' },
+    { r: 'E', n: 1, name: 'Trainee', lv: 1, bosses: 0, deliv: 0, unlocks: [], label: 'The start' },
+    { r: 'D', n: 2, name: 'Junior Automation Builder', lv: 10, bosses: 1, deliv: 3, unlocks: [], label: 'Level 10 + Phase 1 review + 3 deliverables' },
+    { r: 'C', n: 3, name: 'Automation Developer', lv: 18, bosses: 2, deliv: 7, unlocks: [], label: 'Level 18 + 2 phase reviews + 7 deliverables' },
+    { r: 'B', n: 4, name: 'Freelance Automation Specialist', lv: 26, bosses: 3, deliv: 11, unlocks: ['paid'], label: 'Level 26 + 3 phase reviews + 11 deliverables + first paid job' },
+    { r: 'A', n: 5, name: 'Senior Automation Consultant', lv: 33, bosses: 5, deliv: 18, unlocks: ['paid', 'retainer'], label: 'Level 33 + 5 phase reviews + 18 deliverables + first retainer' },
+    { r: 'S', n: 6, name: 'AI Automation Expert', lv: 40, bosses: 6, deliv: 23, unlocks: ['paid', 'retainer', 'm400'], label: 'Level 40 + 6 phase reviews + 23 deliverables + $400 in a month' },
   ];
   const GRADES = [[90, 'S'], [80, 'A'], [70, 'B'], [55, 'C'], [40, 'D'], [0, 'E']];
   const PENALTY_TASKS = ['20 minutes of Close & Rebuild on the last thing you learned (from memory)', 'Write 5 things you remember from the week, then compare with the source', 'Write the gaps in the Learning Log', 'Write an if-then plan for tomorrow: when ___ I will sit at ___ and start with the question'];
@@ -109,7 +109,7 @@
         add('hours', 'Hands-on time: ' + (unknownHours && !hours ? 'not recorded' : r1(hours) + ' h' + (unknownHours ? ' + a session with unknown time' : '')), hx, hx > 0, null);
         for (const s of ss) if (s.quiz && s.quiz.total) { const pass = s.quiz.correct / s.quiz.total >= 0.7; add('quiz', 'Quiz: ' + s.quiz.correct + '/' + s.quiz.total, XP.quiz + (pass ? XP.quizPass : 0), true, 'MEM'); tally.quizzes++; if (pass) tally.quizPassed++; }
         const clear = steps.question && steps.hands && steps.rebuild && steps.log;
-        add('clear', 'Full daily quest (question + hands-on + Rebuild + Log)', XP.dayClear, clear, 'DIS');
+        add('clear', 'Full day (question + hands-on + Rebuild + Log)', XP.dayClear, clear, 'DIS');
         if (steps.rebuild) tally.rebuilds++;
         if (steps.question) tally.questions++; if (steps.struggle) tally.struggles++; if (steps.hook) tally.hooks++;
         minimumDay = !!steps.rebuild && minutes > 0 && minutes < 45 && !unknownHours;
@@ -173,13 +173,13 @@
     let weekStreak = 0; for (let i = evals.length - 1; i >= 0; i--) { const e = evals[i]; if (e.score >= 70) weekStreak++; else if (!e.closed) continue; else break; }
     const stats = {}; for (const k in counts) stats[k] = 10 + Math.floor(counts[k] / 2);
     const T = []; const t = (id, name, desc, got) => T.push({ id, name, desc, got: !!got });
-    t('player', 'Player', 'Accepted the System.', st.accepted);
+    t('player', 'First Step', 'Started the journey.', st.accepted);
     t('rebuild1', 'Rebuilder', 'First Close & Rebuild from memory.', tally.rebuilds >= 1);
     t('rebuild10', 'Memory Architect', '10 sessions with a Close & Rebuild.', tally.rebuilds >= 10);
     t('curious', "Things I Don't Know", '10 sessions started with a question and a prediction (like Feynman\'s notebook).', tally.questions >= 10);
     t('struggle', 'Productive Struggle', 'Tried for 15 minutes before opening the solution 10 times.', tally.struggles >= 10);
     t('hook', 'Hook Builder', '10 "what does this remind me of?" hooks.', tally.hooks >= 10);
-    t('quiz', 'Quiz Hunter', '5 quizzes passed with 70% or more.', tally.quizPassed >= 5);
+    t('quiz', 'Quiz Sharp', '5 quizzes passed with 70% or more.', tally.quizPassed >= 5);
     t('never', 'Never Empty', 'A hard day where you did the minimum instead of leaving it empty.', tally.minimum >= 1);
     t('teacher', 'Teacher', 'First Teach (Loom or 5 lines).', tally.teach >= 1);
     t('feynman', "Feynman's Apprentice", '4 weeks with a Teach.', tally.teach >= 4);
@@ -188,7 +188,7 @@
     t('weekS', 'S-Grade Week', 'A week scored 90+.', tally.gradeS >= 1);
     t('streak7', 'Unbroken', '7 core days in a row.', best >= 7);
     t('weeks4', 'Momentum', '4 weeks in a row scored 70+.', weekStreak >= 4);
-    t('wall', 'Climbed the Wall', 'Beat the Phase 1 Boss (the "wall" weeks 1–4).', bosses.some(b => b.id === 'boss1'));
+    t('wall', 'Through the Wall', 'Passed the Phase 1 review (the hardest first stretch, weeks 1–4).', bosses.some(b => b.id === 'boss1'));
     t('paid', 'First Dollar', 'First paid job.', unlocks.paid);
     const curEval = evals[evals.length - 1] || null;
     return { today, start: plan.start, days, total, lv, rank, next, stats, counts, tally, evals, curEval, penalties, openPenalties: penalties.filter(p => !pz[p.id]), bosses, bossList, unlocks, unlockCount, titles: T, streak, bestStreak: best, logStreak, weekStreak, todayPlan: P[today] || null, curWeek: weekOf(plan, today) };

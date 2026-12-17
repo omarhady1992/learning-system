@@ -1,15 +1,15 @@
 {
-  "name": "Learning System",
-  "short_name": "Learn",
-  "description": "Omar's 26-week AI automation learning plan as a levelling game.",
+  "name": "Omar's Learning Journey",
+  "short_name": "Omar's Journey",
+  "description": "Omar's 26-week path from wells to workflows: AI automation learning, tracked session by session.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#040a18",
-  "theme_color": "#040a18",
+  "background_color": "#f7f2ea",
+  "theme_color": "#f7f2ea",
   "icons": [
     {
       "src": "icons/icon-192.png",

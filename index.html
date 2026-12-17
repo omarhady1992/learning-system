@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#040a18">
+<meta name="theme-color" content="#f7f2ea">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Learn">
-<title>Learning System</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Omar's Journey">
+<title>Omar's Learning Journey · From Wells to Workflows</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bg"><div class="grid"></div><div class="scan"></div></div>
+<div class="bg"></div>
 <header class="top">
-  <div class="brand"><span class="sys">SYSTEM</span><span class="sub">Learning System · 26 weeks</span></div>
-  <button id="codexBtn" class="icon-btn" aria-label="Codex">❖</button>
+  <div class="brand"><span class="logo" aria-hidden="true">O</span><span class="bt"><b>Omar's Learning Journey</b><span class="sub">From Wells to Workflows · 26 weeks</span></span></div>
+  <button id="codexBtn" class="icon-btn" aria-label="Guide and rules" title="Guide and rules">?</button>
 </header>
 <main id="app">
   <section id="v-status" class="view"></section>
@@ -29,11 +29,11 @@
   <section id="v-codex" class="view" hidden></section>
 </main>
 <nav class="tabs">
-  <button data-v="status" class="on"><i>◈</i>Status</button>
+  <button data-v="status" class="on"><i>◉</i>Status</button>
   <button data-v="session"><i>⏱</i>Session</button>
-  <button data-v="quests"><i>✦</i>Quests</button>
+  <button data-v="quests"><i>☑</i>Plan</button>
   <button data-v="week"><i>▤</i>Eval</button>
-  <button data-v="gates"><i>⬡</i>Gates</button>
+  <button data-v="gates"><i>⚑</i>Phases</button>
   <button data-v="log"><i>☰</i>Log</button>
 </nav>
 <div id="toasts"></div>
