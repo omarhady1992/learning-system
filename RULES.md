@@ -95,3 +95,8 @@ The Status screen shows the current rank, the next rank and what is still missin
 
 ## Data
 Everything is stored on the phone (localStorage), with no token and no connection to any account. Backup and Restore use a JSON file from the Guide (? button, top right). Dummy data only, nothing from Petronefertiti.
+
+## Fresh start and Kickoff day
+- The plan restarted on Sat 19 Dec 2026. Week 1 runs Sun 20 Dec – Sat 26 Dec 2026, and Week 26 ends Sat 19 Jun 2027.
+- Sat 19 Dec is a Kickoff (warm-up) day. A session logged that day earns points and can start the streak, but the day is never missed, never opens a comeback plan, and is not part of the Week 1 evaluation.
+- Saved data from before 19 Dec 2026 was cleared once by the reset. Anything logged on or after 19 Dec is kept.

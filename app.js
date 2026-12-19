@@ -100,6 +100,21 @@
     for (const n in (SEED.weeks || {})) st.weeks[n] = Object.assign({}, SEED.weeks[n], st.weeks[n] || {});
     st.seedVersion = SEED.version; save(); return true;
   }
+  // One-time fresh start (resetVersion in seed.js): clears everything saved before the reset date,
+  // keeps sessions, day marks and a running/pending session dated on or after it. Backup/Restore data is not touched otherwise.
+  function applyReset() {
+    if (!SEED || !SEED.resetVersion || (st.resetVersion || 0) >= SEED.resetVersion) return false;
+    const from = SEED.resetFrom || '0000-00-00';
+    const keepDate = x => x && typeof x.date === 'string' && x.date >= from;
+    const sessions = (st.sessions || []).filter(keepDate);
+    const days = {}; for (const d in (st.days || {})) if (d >= from) days[d] = st.days[d];
+    const active = keepDate(st.active) ? st.active : null;
+    const pending = keepDate(st.pending) ? st.pending : null;
+    st = { sessions, days, weeks: {}, bosses: {}, unlocks: {}, penalties: {}, penaltyProgress: {}, accepted: !!st.accepted, title: null,
+      seen: { level: 1, rank: 'E', titles: [] }, seedVersion: SEED.version, resetVersion: SEED.resetVersion, active, pending, lastQuestToast: null };
+    save(); return true;
+  }
+  applyReset();
   mergeSeed();
   let R = null, view = params.get('view') || 'status', qDate = TODAY(), wkSel = null, undo = null;
 
@@ -181,6 +196,12 @@
       '<div class="rankline"><div class="rank r' + R.rank.n + '"><small>' + R.rank.n + '</small></div><div><div class="muted">Current rank</div><b>' + esc(R.rank.name) + '</b>' + (R.next ? '<div class="muted">Next: Rank ' + R.next.n + ' · ' + esc(R.next.name) + '</div>' : '<div class="muted">Top of the ladder</div>') + '</div></div>' +
       bar(R.lv.into / R.lv.need * 100) + '<div class="barlbl"><span>Points ' + iso(R.lv.into + ' / ' + R.lv.need) + ' to next level</span><span>Total ' + R.total.toLocaleString('en-US') + '</span></div></div>';
     h += '<div class="win why"><div class="wt"><span>WHY I\'M DOING THIS</span></div><p style="margin:0">From petroleum engineer to AI automation freelancer: building real workflows with n8n, APIs and Python, and earning <b>$400–1,000 a month in dollars</b> from freelance automation. For Hadeer, Farah, and the time we get to spend together.</p></div>';
+    const kickoff = R.today < PLAN.start;
+    if (kickoff) { const w1 = PLAN.weeks[0], d1 = w1.days[0]; const ks = st.sessions.filter(x => x.date < PLAN.start);
+      h += '<div class="win why"><div class="wt"><span>KICKOFF DAY</span></div><div style="text-align:center;font-weight:700;margin-bottom:6px">Fresh start. Week 1 begins tomorrow, ' + fmtD(PLAN.start) + '.</div>' +
+        '<p class="muted" style="margin-top:0">Today is your warm-up day. Start a session now if you like: a kickoff session earns points and never counts against you. Tomorrow: <b>' + esc(d1.title) + '</b> (' + d1.hours + ' h).</p>' +
+        (ks.length ? '<p class="muted">Kickoff sessions logged: ' + ks.length + '</p>' : '') +
+        '<div class="row" style="justify-content:center"><button class="btn gold" data-go="session">▶ Start Session</button><button class="btn ghost" data-go="week">Week 1 preview</button></div></div>'; }
     if (ev) h += '<div class="win"><div class="wt"><span>THIS WEEK</span></div><div class="muted" style="text-align:center">Week ' + ev.n + ' of 26 · ' + iso(esc(ev.week.range)) + ' · day ' + ev.elapsed + ' of 7</div><div style="text-align:center;font-weight:700;margin:4px 0 10px">' + esc(ev.week.title) + '</div>' +
       '<div class="rings">' + ring(ev.hours, PLAN.hoursPerWeek, 'Hours', numIso(ev.hours + '/' + PLAN.hoursPerWeek), '#c2703e') + ring(ev.sessions, 7, 'Sessions', numIso(ev.sessions + '/7'), '#3f6f9f') + ring(ev.rebuilds, 5, 'Rebuild', numIso(ev.rebuilds + '/5'), '#4f8a5b') + ring(ev.score, 100, 'Score', ev.score + '', '#c9972b') + '</div>' +
       '<p class="muted"><b style="color:var(--soft)">❓ Question of the week:</b> ' + esc(ev.week.question) + '</p><p class="muted"><b style="color:var(--soft)">🎯 Deliverable:</b> ' + esc(ev.week.deliverable) + '</p>' +
@@ -240,8 +261,11 @@
 
   function rSession() {
     const a = st.active, p = st.pending, el = $('v-session');
-    const pl = planFor((a && a.date) || (p && p.date) || TODAY());
-    const planCard = pl ? '<div class="plan"><div class="muted">Week ' + pl.week.n + ' · ' + fmtD(pl.day.date) + ' · planned ' + pl.day.hours + ' h</div><b>' + esc(pl.day.title) + '</b><details><summary class="muted">Task details</summary><div class="muted">' + esc(pl.day.text) + '</div></details></div>' : '<div class="muted">No task is planned for this date.</div>';
+    const sd = (a && a.date) || (p && p.date) || TODAY();
+    let pl = planFor(sd);
+    const kick = !pl && sd < PLAN.start;
+    if (kick) { const w1 = PLAN.weeks[0]; pl = { week: w1, day: w1.days[0], kickoff: true }; }
+    const planCard = pl ? '<div class="plan"><div class="muted">' + (pl.kickoff ? 'Kickoff · warm-up before Week 1 · ' : 'Week ' + pl.week.n + ' · ') + fmtD(pl.day.date) + ' · planned ' + pl.day.hours + ' h</div>' + (pl.kickoff ? '<div class="muted">Preview of Week 1, Day 1 (' + fmtD(pl.day.date) + '). A warm-up such as 20 minutes of Close & Rebuild on the last thing you learned is a good start.</div>' : '') + '<b>' + esc(pl.day.title) + '</b><details><summary class="muted">Task details</summary><div class="muted">' + esc(pl.day.text) + '</div></details></div>' : '<div class="muted">No task is planned for this date.</div>';
     let h = '';
     if (p) { el.innerHTML = afterStop(p, pl); bindAfter(el, p, pl); return; }
     if (a) {
@@ -347,6 +371,7 @@
 
   // ---------- Quests (day log) ----------
   function rQuests() {
+    if (R.today < PLAN.start) return rKickoffPlan();
     const opts = [0, -1, -2].map(n => E.addDays(TODAY(), n));
     if (!R.days.find(x => x.date === qDate)) qDate = R.today;
     const d = R.days.find(x => x.date === qDate) || R.days[R.days.length - 1];
@@ -386,6 +411,19 @@
     $('qAdd').onclick = () => editSession(null, d.date);
     const pz = $('enterPZ'); if (pz) pz.onclick = () => penaltyZone(R.openPenalties[0]);
   }
+  // Before Week 1 starts: show the Week 1 plan (Sun-Sat) as a preview, with any kickoff sessions.
+  function rKickoffPlan() {
+    const w1 = PLAN.weeks[0];
+    const ks = st.sessions.filter(x => x.date < PLAN.start);
+    let h = '<div class="win why"><div class="wt"><span>KICKOFF DAY</span></div><p style="margin:0">Fresh start. Week 1 begins tomorrow, ' + fmtD(PLAN.start) + '. Today is a warm-up day: anything you do now is a bonus and nothing counts as missed.</p></div>';
+    h += '<div class="win"><div class="wt"><span>WEEK 1 PLAN</span></div><div class="muted" style="text-align:center;margin-bottom:6px">' + iso(esc(w1.range)) + ' · ' + esc(w1.title) + '</div>' +
+      w1.days.map(x => '<div class="q lock"><div class="box"></div><div class="txt"><b>' + esc(x.day) + ' ' + fmtD(x.date).split(' ')[1] + '</b> · ' + esc(x.title) + '<small>' + x.hours + ' h</small></div></div>').join('') +
+      '<p class="muted"><b style="color:var(--soft)">🎯 Deliverable:</b> ' + esc(w1.deliverable) + '</p><div style="text-align:center"><button class="btn gold" data-go="session">▶ Start Session</button></div></div>';
+    h += '<div class="win"><div class="wt"><span>KICKOFF SESSIONS</span></div>' + (ks.length ? ks.map(sessRow).join('') : '<div class="muted">No kickoff sessions yet.</div>') + '</div>';
+    const el = $('v-quests'); el.innerHTML = h;
+    el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+    el.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => editSession(b.dataset.sid));
+  }
   function penaltyZone(p) {
     const id = p ? p.id : 'preview';
     const prog = st.penaltyProgress[id] || (st.penaltyProgress[id] = E.PENALTY_TASKS.map(() => false));
@@ -405,7 +443,10 @@
 
   // ---------- Weekly evaluation ----------
   function rWeek() {
-    const evs = R.evals; if (!evs.length) { $('v-week').innerHTML = '<div class="win"><div class="muted">The plan has not started yet.</div></div>'; return; }
+    const evs = R.evals; if (!evs.length) { const w1 = PLAN.weeks[0]; $('v-week').innerHTML = '<div class="win"><div class="wt"><span>WEEKLY EVALUATION</span></div><div style="text-align:center"><b>Week 1</b><div class="muted">' + iso(esc(w1.range)) + ' · starts ' + fmtD(w1.start) + '</div></div><div style="text-align:center;font-weight:700;margin:6px 0">' + esc(w1.title) + '</div>' +
+        '<div class="score"><div class="grade">–</div><div><div class="sc" dir="ltr">0<small>/100</small></div><div class="muted">Fresh start. The evaluation begins when Week 1 starts.</div></div></div>' + bar(0) + '</div>' +
+        '<div class="win"><div class="wt"><span>WEEK 1 PLAN</span></div><p class="muted" style="margin-top:0"><b style="color:var(--soft)">❓ Question of the week:</b> ' + esc(w1.question) + '</p><p class="muted"><b style="color:var(--soft)">🎯 Deliverable:</b> ' + esc(w1.deliverable) + '</p>' +
+        w1.days.map(x => '<div class="q lock"><div class="box"></div><div class="txt"><b>' + esc(x.day) + ' ' + fmtD(x.date).split(' ')[1] + '</b> · ' + esc(x.title) + '<small>' + x.hours + ' h</small></div></div>').join('') + '</div>'; return; }
     if (wkSel == null || !evs[wkSel - 1]) wkSel = evs.length;
     const ev = evs[wkSel - 1], prev = evs[wkSel - 2] || null, wd = st.weeks[ev.n] || {};
     const N = E.weekNotes(ev, prev);

@@ -63,7 +63,7 @@
   const iso = x => '\u2066' + x + '\u2069'; // keep 'a / b' left-to-right inside Arabic text
 
   function planIndex(plan) { const byDate = {}; for (const w of plan.weeks) for (const d of w.days) byDate[d.date] = { week: w, day: d }; return byDate; }
-  function weekOf(plan, date) { const n = Math.floor((toD(date) - toD(plan.start)) / 864e5 / 7) + 1; return plan.weeks[n - 1] || null; }
+  function weekOf(plan, date) { if (date < plan.start) return plan.weeks[0] || null; const n = Math.floor((toD(date) - toD(plan.start)) / 864e5 / 7) + 1; return plan.weeks[n - 1] || null; }
 
   /* st: { sessions:[{id,date,start,end,minutes,hours,planDate,covers,topic,mode,did,problems,next,steps:{},quiz,flags:[],src}],
            days:{date:{status:'rest'|'minimum'|'moved'|'missed', note}}, weeks:{n:{nophone,teach,check,deliverable,question,depth,answer,checker,feedback,gaps}},
@@ -81,6 +81,35 @@
     const tally = { sessions: 0, rebuilds: 0, questions: 0, struggles: 0, hooks: 0, quizzes: 0, quizPassed: 0, minimum: 0, teach: 0, checks: 0, deliverables: 0, gradeA: 0, gradeS: 0, hours: 0 };
     const days = [];
     const restInWeek = {};
+    // Kickoff days: days before the plan start on which a session was logged, plus today itself when today is
+    // before the start (e.g. a warm-up session the day before Week 1). They earn points but are not planned days,
+    // never count as empty/missed, and don't belong to any plan week.
+    const kick = new Set(sessions.filter(s => s.date < plan.start).map(s => s.date));
+    if (today < plan.start) kick.add(today);
+    const kickDays = [...kick].sort();
+    for (const d of kickDays.concat([])) {
+      const ss = sByDate[d] || []; const isToday = d === today;
+      if (!ss.length) { days.push({ date: d, plan: null, week: null, status: null, sessions: [], steps: {}, hours: 0, unknownHours: false, quests: [], xp: 0, core: false, minimumDay: false, empty: false, isToday, mark: {}, kickoff: true }); continue; }
+      const steps = {}; let hours = 0, minutes = 0, unknownHours = false, dayXp = 0;
+      for (const s of ss) { for (const k in (s.steps || {})) if (s.steps[k]) steps[k] = true; if (s.hours == null && s.minutes == null) unknownHours = true; else { const h = s.minutes != null ? s.minutes / 60 : s.hours; hours += h; minutes += h * 60; } }
+      const add = (xp, done, stat) => { if (done) { dayXp += xp; total += xp; if (stat) counts[stat]++; } };
+      tally.sessions += ss.length;
+      for (const S of STEPS) add(S.xp, steps[S.id], S.stat);
+      const hx = Math.round(XP.perHour * Math.min(hours, 2.5));
+      add(hx, hx > 0, null);
+      for (const s of ss) {
+        let x = 0; for (const S of STEPS) if (s.steps && s.steps[S.id]) x += S.xp;
+        const h = s.minutes != null ? s.minutes / 60 : s.hours; if (h) x += Math.round(XP.perHour * h);
+        if (s.quiz && s.quiz.total) { const pass = s.quiz.correct / s.quiz.total >= 0.7; x += XP.quiz + (pass ? XP.quizPass : 0); add(XP.quiz + (pass ? XP.quizPass : 0), true, 'MEM'); tally.quizzes++; if (pass) tally.quizPassed++; }
+        s._xp = x;
+      }
+      const clear = steps.question && steps.hands && steps.rebuild && steps.log;
+      add(XP.dayClear, clear, 'DIS');
+      if (steps.rebuild) tally.rebuilds++;
+      if (steps.question) tally.questions++; if (steps.struggle) tally.struggles++; if (steps.hook) tally.hooks++;
+      tally.hours += hours;
+      days.push({ date: d, plan: null, week: null, status: 'session', sessions: ss, steps, hours, unknownHours, quests: [], xp: dayXp, core: !!steps.rebuild, minimumDay: false, empty: false, isToday, mark: {}, kickoff: true });
+    }
     for (let d = plan.start; d <= last; d = addDays(d, 1)) {
       const pl = P[d]; const ss = sByDate[d] || []; const mk = marks[d] || {};
       const isToday = d === today;
