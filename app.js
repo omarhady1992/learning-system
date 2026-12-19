@@ -1,4 +1,4 @@
-/* Omar's Learning Journey UI. All data lives in this browser (localStorage). No tokens, no network calls. */
+/* Omar's Learning Journey UI. Data lives in this browser (localStorage) and, if Cloud Sync is connected, syncs to the private repo omarhady1992/learning-data. */
 (function () {
   'use strict';
   const E = window.LearnEngine, PLAN = window.LS_PLAN, SEED = window.LS_SEED, QZ = window.LearnQuiz;
@@ -91,7 +91,8 @@
   const TODAY = () => params.get('today') || E.todayLocal(); // ?today= only for testing
 
   let st = Object.assign({ sessions: [], days: {}, weeks: {}, bosses: {}, unlocks: {}, penalties: {}, penaltyProgress: {}, accepted: false, title: null, seen: null, seedVersion: 0, active: null, pending: null, lastQuestToast: null }, ls(KEY) || {});
-  const save = () => ls(KEY, st);
+  let knownIds = null;
+  const save = () => { trackDeletions(knownIds); knownIds = (st.sessions || []).map(s => s.id); ls(KEY, st); scheduleSync(); };
   function mergeSeed() {
     if (!SEED || (st.seedVersion || 0) >= SEED.version) return false;
     const ids = new Set(SEED.sessions.map(s => s.id));
@@ -116,6 +117,7 @@
   }
   applyReset();
   mergeSeed();
+  knownIds = (st.sessions || []).map(s => s.id);
   let R = null, view = params.get('view') || 'status', qDate = TODAY(), wkSel = null, undo = null;
 
   // ---------- effects ----------
@@ -549,10 +551,12 @@
     h += '<div class="win"><div class="wt"><span>LEVELS & RANKS</span></div><p class="muted" style="margin-top:0">Level n → n+1 = 100 + 20 × n points. Each rank on the ladder needs a level plus real milestones:</p><table><tr><th>Rank</th><th>Requires</th></tr>' + E.RANKS.map(r => '<tr><td><b>' + r.n + '</b> ' + esc(r.name) + '</td><td style="color:var(--text)">' + esc(r.label) + '</td></tr>').join('') + '</table></div>';
     h += '<div class="win"><div class="wt"><span>RULES</span></div><ul class="muted" style="padding-left:18px;margin:0"><li>Every session: 5 min question and prediction, hands-on (15 min attempt before the solution), last 15–20 min Close & Rebuild + one Log line.</li><li>Hard day? Just 20 minutes of Close & Rebuild = a minimum day, which keeps the streak.</li><li>Rest: once a week breaks nothing. A second one counts as an empty day.</li><li>Two planned days in a row left empty open a gentle comeback plan. Finish it to earn points; nothing is deducted. If you studied but didn\'t log it, log it and the comeback plan closes.</li><li>Streak = core days in a row (a session with Close & Rebuild or a minimum day). Allowed rest days and days moved in the plan don\'t break it.</li><li>One primary source per week; any other link goes to Later.</li><li>A phase review (checkpoint) at the end of each phase (weeks 4, 8, 13, 17, 22, 26).</li><li>Dummy data only, nothing from Petronefertiti.</li></ul>' +
       '<div class="row" style="margin-top:14px"><button class="btn red" id="pvPZ">Preview the comeback plan</button><button class="btn ghost" id="exp">Backup (JSON)</button><button class="btn ghost" id="imp">Restore</button></div></div>';
-    h += '<div class="win"><div class="wt"><span>DATA</span></div><p class="muted" style="margin-top:0">All data stays on this device only (localStorage). No token and no connection to any account. Seed v' + (SEED ? SEED.version : 0) + ' (' + (SEED ? SEED.updated : '') + '): sessions logged by the bot are marked "seed", and what you log yourself is never overwritten. Restore accepts a full backup or a file with only sessions/days/weeks (merged).</p><div class="muted">' + st.sessions.length + (st.sessions.length === 1 ? ' session' : ' sessions') + ' · ' + Object.keys(st.days).length + (Object.keys(st.days).length === 1 ? ' day' : ' days') + ' marked.</div></div>';
+    h += syncPanel();
+    h += '<div class="win"><div class="wt"><span>DATA</span></div><p class="muted" style="margin-top:0">All data stays on this device only (localStorage). Cloud Sync (GitHub) above keeps your phone and laptop in step; the token stays only in this browser. Seed v' + (SEED ? SEED.version : 0) + ' (' + (SEED ? SEED.updated : '') + '): sessions logged by the bot are marked "seed", and what you log yourself is never overwritten. Restore accepts a full backup or a file with only sessions/days/weeks (merged).</p><div class="muted">' + st.sessions.length + (st.sessions.length === 1 ? ' session' : ' sessions') + ' · ' + Object.keys(st.days).length + (Object.keys(st.days).length === 1 ? ' day' : ' days') + ' marked.</div></div>';
     const el = $('v-codex'); el.innerHTML = h;
     $('pvPZ').onclick = () => penaltyZone(null);
     $('exp').onclick = () => { const blob = new Blob([JSON.stringify(Object.assign({ app: 'learning-system', exported: new Date().toISOString() }, st), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'learning-system-' + R.today + '.json'; a.click(); };
+    bindSyncPanel();
     $('imp').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json'; i.onchange = () => { const f = i.files[0]; if (!f) return; f.text().then(t => { try { importData(JSON.parse(t)); toast('Restored', 'Data restored.'); } catch (e) { toast('Could not restore', 'This file could not be read.', 'red'); } }); }; i.click(); };
   }
   function importData(d) {
@@ -565,13 +569,192 @@
   }
   window.LearnApp = { importData, state: () => st };
 
+
+  // ---------- Cloud sync (GitHub private repo omarhady1992/learning-data, file state.json) ----------
+  // Same pattern as the fitness apps: GitHub Contents API with a fine-grained token kept only in this browser's localStorage.
+  const SYNC = { owner: 'omarhady1992', repo: 'learning-data', path: 'state.json' };
+  const TOK_KEY = 'learnSys.ghToken', BASE_KEY = 'learnSys.syncBase', DEL_KEY = 'learnSys.deletedSessions', LAST_KEY = 'learnSys.lastSync';
+  function getTok() { try { return localStorage.getItem(TOK_KEY) || ''; } catch (e) { return ''; } }
+  const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x);
+  const eq = (a, b) => stable(a === undefined ? null : a) === stable(b === undefined ? null : b);
+  const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  const LOCAL_ONLY = ['active', 'pending']; // running timer stays on its own device
+  let syncStatus = { text: 'Not connected', cls: '' }, syncTimer = null, syncing = false, syncAgain = false, applyingRemote = false;
+
+  function delIds() { const d = ls(DEL_KEY); return Array.isArray(d) ? d : []; }
+  // Remember sessions that disappeared locally since the last save, so a delete is not undone by the other device.
+  function trackDeletions(prevIds) {
+    if (!prevIds) return;
+    const now = new Set((st.sessions || []).map(s => s.id));
+    const gone = prevIds.filter(id => !now.has(id)), back = new Set(prevIds.filter(id => now.has(id)));
+    const d = new Set(delIds().filter(id => !now.has(id)));
+    gone.forEach(id => d.add(id));
+    ls(DEL_KEY, Array.from(d));
+  }
+  function ghErr(status) {
+    if (status === 401) return 'Token rejected (401). Check it hasn\'t expired.';
+    if (status === 403) return 'Forbidden (403). The token needs Contents: Read and write on learning-data.';
+    if (status === 404) return 'learning-data not found (404). Give the token access to the learning-data repo.';
+    return 'GitHub error ' + status;
+  }
+  async function ghReq(method, body) {
+    const url = 'https://api.github.com/repos/' + SYNC.owner + '/' + SYNC.repo + '/contents/' + SYNC.path;
+    const res = await fetch(method === 'GET' ? url + '?t=' + Date.now() : url, { method, cache: 'no-store',
+      headers: { 'Authorization': 'Bearer ' + getTok(), 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined });
+    let json = null; try { json = await res.json(); } catch (e) { /* empty */ }
+    if (!res.ok) { const err = new Error(ghErr(res.status)); err.status = res.status; throw err; }
+    return json;
+  }
+  const b64enc = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64dec = b64 => { const bin = atob(String(b64).replace(/\s/g, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); };
+  async function ghLoad() {
+    let j;
+    try { j = await ghReq('GET'); } catch (e) { if (e.status === 404) return { state: null, sha: null }; throw e; }
+    let text = j.content && j.encoding === 'base64' ? b64dec(j.content) : b64dec((await (await fetch('https://api.github.com/repos/' + SYNC.owner + '/' + SYNC.repo + '/git/blobs/' + j.sha, { headers: { 'Authorization': 'Bearer ' + getTok(), 'Accept': 'application/vnd.github+json' }, cache: 'no-store' })).json()).content);
+    let d = null; try { d = text.trim() ? JSON.parse(text) : null; } catch (e) { d = null; }
+    const state = d && d.state && typeof d.state === 'object' ? d.state : (d && Array.isArray(d.sessions) ? d : null);
+    return { state, sha: j.sha };
+  }
+
+  // 3-way value merge: base = last synced copy, L = this device, Rm = cloud.
+  function mVal(B, L, Rm) {
+    if (eq(L, Rm)) return clone(L);
+    if (eq(L, B)) return clone(Rm);
+    if (eq(Rm, B)) return clone(L);
+    if (L === true || Rm === true) return true;
+    if (typeof L === 'number' && typeof Rm === 'number') return Math.max(L, Rm);
+    if (L && Rm && typeof L === 'object' && typeof Rm === 'object' && !Array.isArray(L) && !Array.isArray(Rm)) return mObj(B && typeof B === 'object' ? B : {}, L, Rm);
+    if (Array.isArray(L) && Array.isArray(Rm)) return L.map((x, i) => x || Rm[i]);
+    return clone(L !== undefined && L !== null ? L : Rm);
+  }
+  function mObj(B, L, Rm) {
+    B = B || {}; L = L || {}; Rm = Rm || {};
+    const out = {};
+    new Set([].concat(Object.keys(B), Object.keys(L), Object.keys(Rm))).forEach(k => {
+      const v = mVal(B[k], L[k], Rm[k]);
+      if (v !== undefined && v !== null) out[k] = v; // a key deleted on one side (and unchanged on the other) stays deleted
+    });
+    return out;
+  }
+  function mergeStates(base, local, remote) {
+    const localDel = new Set(delIds());
+    if (!remote) { const c = clone(local); LOCAL_ONLY.forEach(k => delete c[k]); c.deletedSessions = Array.from(localDel); return { merged: c, deleted: c.deletedSessions }; }
+    const first = !base; base = base || {};
+    const out = mObj(base, local, remote);
+    LOCAL_ONLY.forEach(k => { if (local[k] !== undefined && local[k] !== null) out[k] = local[k]; else delete out[k]; });
+    const byId = arr => { const m = {}; (arr || []).forEach(s => { if (s && s.id != null) m[s.id] = s; }); return m; };
+    const B = byId(base.sessions), L = byId(local.sessions), Rm = byId(remote.sessions);
+    const rDel = new Set(remote.deletedSessions || []), bDel = new Set(base.deletedSessions || []);
+    const del = new Set([].concat(Array.from(localDel), Array.from(rDel)));
+    const ids = [], seen = new Set();
+    [].concat(remote.sessions || [], local.sessions || []).forEach(s => { if (s && !seen.has(s.id)) { seen.add(s.id); ids.push(s.id); } });
+    const keep = [];
+    ids.forEach(id => {
+      const l = L[id], r = Rm[id], b = B[id];
+      if (localDel.has(id)) return;                       // deleted on this device
+      if (l && r) {
+        if (rDel.has(id) && bDel.has(id) && !b) { keep.push(id); return; } // re-created locally after a synced delete (Undo)
+        if (rDel.has(id) && !first && eq(l, b)) return;   // deleted in the cloud, unchanged here
+        keep.push(id); return;
+      }
+      if (l && !r) {
+        if (rDel.has(id)) { if (!first && b && eq(l, b)) return; keep.push(id); return; } // no b: re-created locally after the delete (Undo)
+        if (!first && b && eq(l, b)) return;               // removed in the cloud without a tombstone
+        keep.push(id); return;
+      }
+      if (!l && r) {
+        if (!first && b && eq(r, b)) return;               // removed on this device earlier
+        keep.push(id); return;
+      }
+    });
+    const keepSet = new Set(keep);
+    out.sessions = ids.filter(id => keepSet.has(id)).map(id => {
+      const l = L[id], r = Rm[id];
+      if (l && r) return mVal(B[id], l, r);
+      return clone(l || r);
+    });
+    const deleted = Array.from(del).filter(id => !keepSet.has(id));
+    out.deletedSessions = deleted;
+    const sv = Math.max(local.seedVersion || 0, remote.seedVersion || 0);
+    if (sv) out.seedVersion = sv;
+    return { merged: out, deleted };
+  }
+  function applyMerged(merged, deleted) {
+    const before = stable(Object.assign({}, st, { active: null, pending: null }));
+    const keep = {}; LOCAL_ONLY.forEach(k => { keep[k] = st[k]; });
+    st = Object.assign({}, st, merged);
+    LOCAL_ONLY.forEach(k => { st[k] = keep[k]; });
+    delete st.deletedSessions;
+    ls(DEL_KEY, deleted || []);
+    ls(KEY, st);
+    return before !== stable(Object.assign({}, st, { active: null, pending: null }));
+  }
+  function setSync(text, cls) { syncStatus = { text, cls: cls || '' }; const el = $('syncState'); if (el) { el.textContent = text; el.className = 'syncpill ' + (cls || ''); } }
+  function syncedLabel() { return 'Synced ✓ ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+
+  // Pull cloud, merge with this device, push if the cloud copy differs. Retries on SHA conflicts (409/422).
+  async function syncNow(reason) {
+    if (!getTok()) { setSync('Not connected'); return; }
+    if (syncing) { syncAgain = true; return; }
+    if (!navigator.onLine) { setSync('Offline', 'err'); return; }
+    syncing = true; setSync('Syncing…');
+    try {
+      for (let attempt = 0; ; attempt++) {
+        const { state: remote, sha } = await ghLoad();
+        const base = ls(BASE_KEY);
+        const { merged, deleted } = mergeStates(base, st, remote);
+        const changedLocal = applyMerged(merged, deleted);
+        const cloudPayload = clone(merged); LOCAL_ONLY.forEach(k => delete cloudPayload[k]); cloudPayload.deletedSessions = deleted;
+        const remoteCmp = remote ? clone(remote) : null; if (remoteCmp) LOCAL_ONLY.forEach(k => delete remoteCmp[k]);
+        if (!remote || !eq(cloudPayload, remoteCmp)) {
+          const body = { message: 'Sync learning progress (' + (reason || 'app') + ')', content: b64enc(JSON.stringify({ app: 'learning-system', updated: new Date().toISOString(), state: cloudPayload }, null, 2) + '\n') };
+          if (sha) body.sha = sha;
+          try { await ghReq('PUT', body); }
+          catch (e) { if ((e.status === 409 || e.status === 422) && attempt < 4) { await new Promise(r => setTimeout(r, 400 * (attempt + 1))); continue; } throw e; }
+        }
+        const snap = clone(cloudPayload); ls(BASE_KEY, snap);
+        ls(LAST_KEY, Date.now());
+        setSync(syncedLabel(), 'ok');
+        if (changedLocal && R) refresh(true);
+        break;
+      }
+    } catch (e) {
+      setSync(navigator.onLine ? (e.status ? e.message : 'Sync failed') : 'Offline', 'err');
+    } finally {
+      syncing = false;
+      if (syncAgain) { syncAgain = false; scheduleSync(1500); }
+    }
+  }
+  function scheduleSync(ms) { if (!getTok()) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow('save'), ms == null ? 1200 : ms); }
+
+  function syncPanel() {
+    const connected = !!getTok();
+    return '<div class="win" id="syncWin"><div class="wt"><span>CLOUD SYNC (GITHUB)</span></div>' +
+      '<p class="muted" style="margin-top:0">Keeps your progress the same on your phone and laptop through the private repo <b>omarhady1992/learning-data</b>. The app pulls on open and pushes after every save. The token is stored only in this browser.</p>' +
+      '<div class="row" style="align-items:center;margin-bottom:8px"><span>Status:</span> <span class="syncpill ' + syncStatus.cls + '" id="syncState">' + esc(syncStatus.text) + '</span></div>' +
+      (connected ? '' : '<label class="f">GitHub fine-grained token (Contents: Read and write on learning-data)</label><input type="password" id="syncTok" autocomplete="off" placeholder="github_pat_…">') +
+      '<div class="row" style="margin-top:10px">' + (connected ? '<button class="btn gold" id="syncNow">Sync now</button><button class="btn ghost" id="syncOff">Disconnect this device</button>' : '<button class="btn gold" id="syncSave">Connect</button>') + '</div></div>';
+  }
+  function bindSyncPanel() {
+    const sn = $('syncNow'); if (sn) sn.onclick = () => syncNow('manual');
+    const so = $('syncOff'); if (so) so.onclick = () => { if (!confirm('Remove the GitHub token from this browser? Your progress on this device is kept.')) return; localStorage.removeItem(TOK_KEY); setSync('Not connected'); render(); };
+    const ss = $('syncSave'); if (ss) ss.onclick = async () => {
+      const t = ($('syncTok').value || '').trim(); if (!t) { setSync('Paste a token first', 'err'); return; }
+      localStorage.setItem(TOK_KEY, t); $('syncTok').value = ''; render(); await syncNow('connect'); render();
+    };
+  }
+
   // ---------- boot ----------
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
   $('codexBtn').onclick = () => show('codex');
   $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay' && !busy) closeOverlay(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (st.active && !st.active.pausedAt) wakeOn(); refresh(true); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (st.active && !st.active.pausedAt) wakeOn(); refresh(true); syncNow('visible'); } });
+  window.addEventListener('online', () => syncNow('online'));
+  window.addEventListener('pagehide', () => { if (getTok() && syncTimer) { clearTimeout(syncTimer); syncNow('hide'); } });
   refresh(params.has('quiet'));
   show(view);
   if (st.active) { startTick(); if (!st.active.pausedAt) wakeOn(); }
+  if (getTok()) { const last = ls(LAST_KEY); setSync(last ? 'Synced ✓ ' + new Date(last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Syncing…', last ? 'ok' : ''); syncNow('load'); } else setSync('Not connected');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* optional */ });
 })();

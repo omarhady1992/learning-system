@@ -166,3 +166,6 @@ details summary{cursor:pointer;margin-top:6px}
 ul.hl{padding-left:18px;margin:4px 0;font-size:14px;line-height:1.6}
 .note.sess{cursor:pointer;border-left:3px solid #e3c3ab;padding-left:8px}
 .opt[dir=ltr]{text-align:left}
+.syncpill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--soft)}
+.syncpill.ok{color:#2f6b3c;border-color:#9cc7a5;background:#eef6ef}
+.syncpill.err{color:#a33a2c;border-color:#e0a79e;background:#fbeeed}
