@@ -197,7 +197,7 @@
       bar(R.lv.into / R.lv.need * 100) + '<div class="barlbl"><span>Points ' + iso(R.lv.into + ' / ' + R.lv.need) + ' to next level</span><span>Total ' + R.total.toLocaleString('en-US') + '</span></div></div>';
     h += '<div class="win why"><div class="wt"><span>WHY I\'M DOING THIS</span></div><p style="margin:0">From petroleum engineer to AI automation freelancer: building real workflows with n8n, APIs and Python, and earning <b>$400–1,000 a month in dollars</b> from freelance automation. For Hadeer, Farah, and the time we get to spend together.</p></div>';
     const kickoff = R.today < PLAN.start;
-    if (kickoff) { const w1 = PLAN.weeks[0], d1 = w1.days[0]; const ks = st.sessions.filter(x => x.date < PLAN.start);
+    if (kickoff) { const w1 = PLAN.weeks[0], d1 = w1.days.find(d => !st.sessions.some(s => s.date === d.date) && !(st.days[d.date] && st.days[d.date].status)) || w1.days[0]; const ks = st.sessions.filter(x => x.date < PLAN.start);
       h += '<div class="win why"><div class="wt"><span>KICKOFF DAY</span></div><div style="text-align:center;font-weight:700;margin-bottom:6px">Fresh start. Week 1 begins tomorrow, ' + fmtD(PLAN.start) + '.</div>' +
         '<p class="muted" style="margin-top:0">Today is your warm-up day. Start a session now if you like: a kickoff session earns points and never counts against you. Tomorrow: <b>' + esc(d1.title) + '</b> (' + d1.hours + ' h).</p>' +
         (ks.length ? '<p class="muted">Kickoff sessions logged: ' + ks.length + '</p>' : '') +
@@ -264,7 +264,7 @@
     const sd = (a && a.date) || (p && p.date) || TODAY();
     let pl = planFor(sd);
     const kick = !pl && sd < PLAN.start;
-    if (kick) { const w1 = PLAN.weeks[0]; pl = { week: w1, day: w1.days[0], kickoff: true }; }
+    if (kick) { const w1 = PLAN.weeks[0]; const nextDay = w1.days.find(d => !st.sessions.some(s => s.date === d.date) && !(st.days[d.date] && st.days[d.date].status)) || w1.days[0]; pl = { week: w1, day: nextDay, kickoff: true }; }
     const planCard = pl ? '<div class="plan"><div class="muted">' + (pl.kickoff ? 'Kickoff · warm-up before Week 1 · ' : 'Week ' + pl.week.n + ' · ') + fmtD(pl.day.date) + ' · planned ' + pl.day.hours + ' h</div>' + (pl.kickoff ? '<div class="muted">Preview of Week 1, Day 1 (' + fmtD(pl.day.date) + '). A warm-up such as 20 minutes of Close & Rebuild on the last thing you learned is a good start.</div>' : '') + '<b>' + esc(pl.day.title) + '</b><details><summary class="muted">Task details</summary><div class="muted">' + esc(pl.day.text) + '</div></details></div>' : '<div class="muted">No task is planned for this date.</div>';
     let h = '';
     if (p) { el.innerHTML = afterStop(p, pl); bindAfter(el, p, pl); return; }
